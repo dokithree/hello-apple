@@ -1,28 +1,38 @@
-name: Publish Hello Apple
+name: Unpack Hello Apple once
 on:
   push:
     branches: [main]
-  workflow_dispatch:
+    paths: ['.github/workflows/static.yml']
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  migrate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: |
-          unzip -q HelloApple.zip -d public
+      - name: Extract static files and verify each byte before committing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          site = Path('public')
+          site.mkdir()
+          with ZipFile('HelloApple.zip') as archive:
+              for entry in archive.infolist():
+                  if entry.is_dir():
+                      continue
+                  path = site / entry.filename
+                  assert path.resolve().is_relative_to(site.resolve())
+                  assert not any(part.startswith('.') for part in path.parts)
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_bytes(archive.read(entry))
+                  assert path.read_bytes() == archive.read(entry)
+          assert sum(p.is_file() for p in site.rglob('*')) == 80
+          PY
           test -s public/index.html
           test -s public/gallery.js
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - uses: actions/deploy-pages@v5
-        id: deployment
+          git add -f public
+          test "$(git ls-files public | wc -l)" -eq 80
+          git rm HelloApple.zip
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Track 80 verified static files individually under public/'
+          git push origin HEAD:main
