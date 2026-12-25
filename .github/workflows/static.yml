@@ -1,38 +1,36 @@
-name: Unpack Hello Apple once
+name: Publish Hello Apple
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/static.yml']
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
-  migrate:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Extract static files and verify each byte before committing
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check site entry points and JavaScript syntax
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from zipfile import ZipFile
-          site = Path('public')
-          site.mkdir()
-          with ZipFile('HelloApple.zip') as archive:
-              for entry in archive.infolist():
-                  if entry.is_dir():
-                      continue
-                  path = site / entry.filename
-                  assert path.resolve().is_relative_to(site.resolve())
-                  assert not any(part.startswith('.') for part in path.parts)
-                  path.parent.mkdir(parents=True, exist_ok=True)
-                  path.write_bytes(archive.read(entry))
-                  assert path.read_bytes() == archive.read(entry)
-          assert sum(p.is_file() for p in site.rglob('*')) == 80
-          PY
           test -s public/index.html
           test -s public/gallery.js
-          git add -f public
-          test "$(git ls-files public | wc -l)" -eq 80
-          git rm HelloApple.zip
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Track 80 verified static files individually under public/'
-          git push origin HEAD:main
+          test -s public/apple.js
+          test -s public/apple.css
+          for file in public/*.js; do node --check "$file"; done
+          echo "Publishing $(find public -type f | wc -l) files"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v5
+        id: deployment
