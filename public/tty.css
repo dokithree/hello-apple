@@ -1,0 +1,122 @@
+#launch{color:#b0ed8b;margin-left:auto;padding:9px 4px;font-weight:bold}time{margin-left:0}
+#tty{--lime:#b1ed80;color:#dee2da;background:#060b11;padding:0;width:min(990px,95vw);height:min(735px,91dvh);max-height:96dvh;border:1px solid #394859;font:16px/1.6 monospace}
+#tty[open]{display:grid;grid-template-rows:52px 1fr 56px}
+#tty::backdrop{background:#03070dd9}
+#tty header{height:auto;font:inherit;color:#c5cfde}
+#tty button{padding:8px;color:inherit}
+#tty header span{margin-right:auto;color:var(--lime)}
+#tty section{min-height:0;grid-template-columns:minmax(0,1fr)}
+#cmds,#log{overflow-y:auto;min-width:0;scrollbar-color:#324151 transparent;scrollbar-width:thin;overscroll-behavior:contain}
+#cmds{border-right:1px solid #273445;padding:9px}
+#cmds button{display:flex;align-items:center;text-align:left;width:100%;border-left:2px solid transparent;padding:11px 8px}
+#cmds button:before{content:'>';visibility:hidden;margin-right:6px}
+#cmds button:is(:hover,:focus-visible,.sel){color:var(--lime);background:#131e18;border-color:var(--lime)}
+#cmds button.sel:before{visibility:visible}
+#cmds span{margin-left:auto;color:#8698a8;font-size:13px}
+#log{padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c0cfdd}
+#log div{margin-bottom:12px}
+#log .line,#tty label{color:var(--lime)}
+#log .found,#count{color:#ffd08a}
+#tty form{height:auto;border-top:1px solid #324151;font-size:16px}
+#tty input{color:#fff;outline:none}
+#menu{display:none}
+@media(max-width:700px){main time{display:none}#tty{width:100vw;height:96dvh;max-width:100vw;font-size:14px}#tty section{display:block;position:relative}#cmds,#log{height:100%}#cmds{display:none}#menu{display:block}#tty.list #cmds{display:block}#tty.list #log{display:none}#tty header{gap:2px}#tty button{padding:7px}#log{padding:12px}#tty form{gap:4px}}
+#cmds button span{transition:opacity 90ms}
+#cmds button.sel span{opacity:.5}
+#cmds button:active,#tty header button:active,#launch:active,#tty form button:active{background:#2b3c21;color:#c2fa8d}
+#cmds button:active:before{visibility:visible}
+#tty header span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#log .reply{display:block;position:relative;min-height:1.6em;width:fit-content}
+@media(prefers-reduced-motion:no-preference){
+#tty[open]::backdrop{animation:veil 165ms ease-out}
+#tty[open].closing{pointer-events:none}
+#tty[open].closing::backdrop{animation:veilOut 140ms ease-in forwards}
+@keyframes veil{from{opacity:0}}
+@keyframes veilOut{to{opacity:0}}
+#cmds button.flash{animation:lit 210ms ease-out}
+#log .reply{animation:reveal 145ms steps(6,end) var(--wait) backwards}
+#log .reply:after{content:'';position:absolute;inset:0 auto 0 0;opacity:0;width:2.5em;background:linear-gradient(90deg,#ffb55316,#ffc77277);animation:scan 145ms steps(6,end) var(--wait) backwards;pointer-events:none}
+#log .found{animation:gold 320ms ease-out}
+#log .line{animation:power 80ms ease-out}
+@keyframes power{from{opacity:.25}to{opacity:1}}
+@keyframes lit{from{background:#354926}to{background:#131e18}}
+@keyframes reveal{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+@keyframes scan{0%,100%{opacity:0}15%,85%{opacity:1}100%{left:100%;transform:translateX(-100%)}}
+@keyframes gold{from{color:#fff6c7;text-shadow:0 0 8px #ffbb56}to{text-shadow:none}}
+}
+
+#tty{width:min(1100px,96vw);max-width:100vw;height:min(645px,91dvh);background:#060a0e}
+#tty[open]{grid-template-columns:46% minmax(0,1fr);grid-template-rows:12% minmax(0,1fr) 11%}
+#desk{position:relative;grid-row:1/4;overflow:hidden;background:radial-gradient(ellipse at 62% 72%,#392c20,transparent 55%),#070a0f;border-right:1px solid #26313d}
+#roomTitle{position:absolute;left:7%;top:6%;color:#c9c9ba;font-size:21px}
+#portrait{position:absolute;bottom:11%;left:12%;width:76%;height:80%;object-fit:contain;object-position:bottom}
+#desk pre{position:absolute;bottom:11%;margin:0 0 6px;font:16px/1.1 monospace;color:#839bab}
+#lamp{left:4%}#plant{right:4%;color:#a5ce75!important}
+#asideText{position:absolute;inset:89% 0 0;border-top:2px solid #926d40;color:#ebc491;display:grid;place-items:center;text-align:center;padding:0 6px;background:#070a0e}
+#tty header,#tty form{min-width:0;padding:0 3%;gap:5px}
+#tty header span{color:#adbcc9}
+#tty #count{color:#d3b678}
+#guide{color:#8da1b2;white-space:nowrap}
+#tty section{display:block;min-width:0}
+#tty #menu{display:block}
+#tty #cmds,#tty.list #log{display:none}
+#tty.list #cmds,#tty #log{display:block;height:100%;border:0}
+#tty #cmds{padding:3px 7px;scroll-padding:3px}
+#tty #cmds button{height:auto;min-height:44px;padding:4px 3% 4px 2%;line-height:1.3;font-size:clamp(16px,1.4vw,19px);color:#d4d5cc}
+#tty #cmds button span{font:inherit;color:#788999;opacity:1}
+#tty #cmds button:is(.sel,:hover,:focus-visible){color:var(--lime);border-color:#9ac570;background:#131c16}
+#tty #cmds button:is(:hover,:focus-visible):before{visibility:visible}
+#tty input{min-width:0;flex:1}
+#tty label{max-width:36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px) and (orientation:portrait){
+ #tty{width:96vw;height:93dvh}
+ #tty[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:29% 48px minmax(0,1fr) 50px}
+ #desk{grid-row:1;border:0}
+ #portrait{width:50%;left:0;height:100%;bottom:0}
+ #roomTitle{left:52%;top:20%;font-size:16px}
+ #asideText{inset:39% 3% auto 52%;display:block;text-align:left;border:0;background:none;padding:0;font-size:14px}
+ #desk #plant{bottom:0;font-size:12px}
+ #lamp{display:none}
+ #guide{font-size:12px}
+ #tty header{gap:0}
+ #tty header button{padding:6px}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #tty[open]{grid-template-columns:40% minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) 44px}
+ #desk pre{font-size:11px}
+ #asideText{font-size:13px}
+ #tty header button{padding:4px}
+ #guide{font-size:12px}
+}
+@media(max-width:365px),(max-height:350px){#guide{display:none}}
+#log.single>div:not(:last-child){display:none}
+#log.single{line-height:1.9;font-size:clamp(17px,1.6vw,23px)}
+#desk[data-mood]::after{position:absolute;top:22%;right:16%;color:#ff819e;font:22px Fusion,monospace;pointer-events:none}
+#desk[data-mood="害羞"]::after{content:'♥';text-shadow:16px -12px #883c58}
+#desk[data-mood="憋笑"]::after{content:'♪';color:#ffcf76}
+@media(max-width:760px) and (orientation:portrait){#desk[data-mood]::after{right:55%;top:16%;font-size:16px}}
+#log.single .processes{font-size:clamp(14px,4.4vw,20px);white-space:pre;overflow-wrap:normal}
+#coast{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#040810;color:#faf0d7;font:18px Fusion,monospace;overflow:hidden}
+#coast::backdrop{background:#040810}
+#coast canvas{width:100%;height:100%;display:block}
+#coast div{position:absolute;left:8%;top:18%;font-size:clamp(24px,4vw,52px);text-shadow:0 1px 12px #041020}
+#coast small{display:block;margin-top:14px;font-size:clamp(13px,1.6vw,18px);color:#b4cadc}
+#coast button{position:absolute;top:4%;right:4%;padding:12px;color:#b8ddac}
+@media(orientation:portrait){#coast div{top:11%}}
+#greeting{display:none}
+#tty.list section{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+#tty.list #greeting{display:block;order:-1;padding:8px 5%;color:#a5b8c6;font-size:14px;line-height:1.45;background:#0a1119}
+#tty #cmds{box-sizing:border-box}
+#tty .rail{position:relative;overflow:hidden;min-height:6em}
+#tty .rail pre{width:max-content;color:#ffd195;font:16px/1.25 monospace;margin:8px 0}
+#tty label{font-size:14px;max-width:47%}
+#tty input::placeholder{font-size:14px}
+@media(max-width:480px){#tty label{font-size:12px}#tty #cmds button{font-size:16px}#tty #cmds button span{font-size:13px}#tty #cmds button{overflow-wrap:anywhere}#tty #greeting{font-size:12px}}
+#filters{display:none}
+#tty.list #filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 5px;background:#0a1119}
+#tty #filters button{white-space:nowrap;padding:0;height:40px;font-size:15px;color:#92a6ba;border-bottom:2px solid transparent}
+#tty #filters button[aria-pressed=true]{color:var(--lime);border-color:currentColor}
+#tty #cmds button span{white-space:nowrap;padding-left:10px;font-size:14px;color:#8396a9}
+#tty #cmds button.sel span{color:#99ae96}
+@media(pointer:fine){#tty #cmds button{min-height:37px}}
+@media(max-height:470px) and (orientation:landscape){#tty.list #greeting{display:none}#tty.list section{grid-template-rows:auto minmax(0,1fr)}#tty #filters button{height:34px}}

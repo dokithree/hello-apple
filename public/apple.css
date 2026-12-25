@@ -1,0 +1,23 @@
+#brand{display:flex;align-items:center;width:108%;gap:1.3%}
+#brand #title{width:83%;flex:none}
+#brand #apple{width:10.5%;aspect-ratio:1;padding:0;position:relative;background:none;flex:none;touch-action:manipulation}
+#apple img{width:100%;height:auto;display:block}
+#apple canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#caret{display:block;flex:none;width:2.2%;aspect-ratio:1/1.85;background:#a6ed61;align-self:flex-end;margin-bottom:1%;box-shadow:0 0 8px #9dec593d}
+main form input[aria-label],#tty #shell{caret-color:#a6ed61}
+@supports(caret-shape:block){main form input,#tty #shell{caret-shape:block}}
+@media(prefers-reduced-motion:no-preference){
+#caret{animation:cursorBlink 1.18s steps(1) infinite}
+#apple:active{transform:translateY(2px)}
+@keyframes cursorBlink{58%{opacity:.08}}
+}
+body:has(input:focus) #caret{visibility:hidden}
+
+#page .storyIndex{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:8px auto 18px;max-width:34rem}
+#page .storyIndex button{color:#96afc6;text-align:left;line-height:1.45;min-height:42px;padding:5px;font-size:clamp(13px,3.6vw,16px)}
+#page .storyIndex button[aria-pressed=true]{color:#b9edff;background:#132638;box-shadow:inset 2px 0 #97d5ff}
+#page .storyBody{max-width:32rem;margin:auto;line-height:1.85;font-size:16px;color:#d0dfeb;padding-bottom:24px}
+.storyBody small{color:#e7be83}
+.storyBody h3{font:normal 22px Fusion,monospace;margin:3px 0 15px;color:#fff2cf}
+#page .storyBody button{display:block;margin:22px 0 0 auto;min-height:44px}
+.chapter img{object-fit:contain}
