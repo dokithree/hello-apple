@@ -1,0 +1,41 @@
+#page .giftOpen{float:right;color:#ffda90;font:15px/1.4 Fusion,monospace;background:#1a2734;border:1px solid #685941;padding:3px 8px;letter-spacing:0}
+#page .giftOpen:hover,#page .giftOpen:focus-visible{background:#363125;color:#fff6c8}
+#giftBook{width:min(94vw,620px);margin:auto;max-height:94dvh;overscroll-behavior:contain;padding:16px;background:#0a141f;color:#e0eaf3;border:1px solid #5c788f;box-shadow:0 16px 80px #000b;letter-spacing:0;font:16px/1.45 Fusion,monospace;text-align:left;color-scheme:dark}
+#giftBook::backdrop{background:#020714df}
+#giftBook header{display:flex;align-items:center;gap:12px;position:static;padding:0 0 12px;height:auto;background:none}
+#giftBook header b{font-size:21px;color:#ffe0a1;font-weight:400}
+#giftBook small{color:#a2b9ce;font-size:14px}
+#giftBook button{font:inherit;letter-spacing:0;touch-action:manipulation}
+#giftBook header button{margin-left:auto;padding:6px;color:#ced7e2}
+#giftBook .giftGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#giftBook .giftGrid button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;min-height:98px;font-size:14px;line-height:1.1;padding:8px 2px;color:var(--tint);background:#111f2d;border:1px solid #25394b;overflow-wrap:anywhere}
+#giftBook .giftGrid .locked{color:#97aabe}
+#giftBook .giftGrid button[aria-pressed=true],#giftBook button:focus-visible{outline:1px solid var(--tint,#ffdd91);outline-offset:-2px;background:#1a2e3c}
+#giftBook .giftArt{display:grid;position:relative;grid-template:repeat(9,1fr)/repeat(9,1fr);width:45px;height:45px}
+#giftBook .numberBlock:after{content:'128';position:absolute;inset:0;display:grid;place-items:center;font:14px Fusion,monospace;color:var(--tint)}
+#giftBook .locked .giftArt{filter:brightness(0) invert(.34) sepia(.15) hue-rotate(145deg)}
+#giftBook .giftArt i.lit{background:#fff!important;box-shadow:0 0 7px #fff39c;z-index:1}
+#giftBook section{display:block;margin-top:14px;border-top:1px dashed #40566a;padding:12px 2px 0;min-height:135px}
+#giftBook section strong,#giftBook section small{display:block;font-weight:400}
+#giftBook section button{color:#ffdb94;padding:4px 8px;background:#253043;margin-top:8px}
+#giftBook p{margin:6px 0 0;color:#c1e6ae}
+#giftBook p+p{color:#ffb5ac}
+dialog .giftToast{position:absolute;top:40px;left:50%;transform:translateX(-50%);width:max-content;max-width:98%;padding:6px 12px;border:1px solid #b89760;background:#101b27f5;box-shadow:0 3px 12px #0006;color:#ffe0a0;font:15px/1.3 Fusion,monospace;pointer-events:none;z-index:80;letter-spacing:0}
+@media(max-width:520px){
+ #page:has(.cabinet) :is(.arcReturn,.giftOpen,.back){font:13px/1.5 Fusion,monospace;padding:4px;letter-spacing:0;margin:0}
+ #page:has(.cabinet) h2{font-size:17px}
+ #giftBook{padding:10px;font-size:15px}
+ #giftBook .giftGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #giftBook .giftGrid button{min-height:68px;gap:6px;font-size:13px}
+ #giftBook .giftGrid button:last-child{grid-column:1/-1;flex-direction:row;min-height:46px}
+ #giftBook .giftArt{width:36px;height:36px}
+ #giftBook section{margin-top:8px;padding-top:8px}
+}
+@media(max-height:480px){
+ #giftBook{padding:8px}
+ #giftBook .giftGrid button{min-height:50px;padding:4px 1px;gap:3px;font-size:13px}
+ #giftBook .numberBlock:after{font-size:11px}
+ #giftBook .giftArt{width:27px;height:27px}
+ #giftBook header{padding-bottom:5px}
+ #giftBook section{margin-top:6px;padding-top:6px;min-height:0}
+}

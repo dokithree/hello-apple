@@ -1,0 +1,25 @@
+.yearSky{position:absolute!important;pointer-events:none;inset:0;overflow:hidden;container-type:size}
+.yearSky b{position:absolute;transform:translate(-50%,-50%);font:normal min(1.66cqw,3.5cqh,19px)/1 Fusion,monospace;white-space:pre;text-align:left;letter-spacing:0;text-shadow:0 0 5px currentColor}
+#inside .yearSky{inset:0 12% 16%}
+#inside .yearSky b{font-size:min(2.7cqw,4cqh,20px)}
+#inside.yearNight #view{filter:brightness(.62) saturate(.8)}
+#inside.yearNight{--seat:min(42cqw,60cqh)}
+#inside.yearNight #littlePane{visibility:hidden}
+#inside.litYear .mug i{box-shadow:inset 0 5px var(--flare),inset -7px 0 #0003,0 0 15px var(--flare)}
+#inside.litYear{border-bottom-color:var(--flare)}
+#inside.litYear #view{box-shadow:0 4px 22px color-mix(in srgb,var(--flare) 45%,transparent)}
+#yearCounter{position:absolute;left:50%;transform:translateX(-50%);top:max(34px,14%);padding:3px 9px;color:#ffe4a7;font-size:clamp(15px,5cqh,26px);background:#0b1223ac;white-space:nowrap;z-index:2;pointer-events:none}
+#page #talk #yearWatch{color:#ffd587}
+#page .midnight{gap:clamp(6px,1.6vh,15px)}
+.yearPair{display:flex;align-items:end;justify-content:center;border-bottom:2px solid #ac8960;gap:6px}
+.yearPair img{width:min(24cqw,16vh,152px);height:min(24cqw,16vh,152px);object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.midnight small{font:13px Fusion,monospace;color:#b0bfd3}
+#page .midControls button{border:1px solid #665642;background:#1e1c23;padding:6px 10px;letter-spacing:0}
+#page .midControls button:last-child{border-color:#527459;color:#c2f399;background:#142927}
+#page .midControls button:hover{border-color:currentColor}
+#page .midControls button:disabled{opacity:.45}
+@media(max-width:700px){#inside .yearSky{inset:0 3% 16%}#page #talk button{letter-spacing:0;padding:3px}#page .midControls button{font-size:13px;padding:5px}#page .midnight small{font-size:12px}}
+#scene:has(.midnight) #hero{visibility:hidden}
+#page:has(.midnight) .digits strong{font-size:min(12cqw,16vh)}
+#page:has(.midnight) .digits>div+div:before{font-size:min(8cqw,11vh)}
+@media(max-height:660px){.yearPair img{height:min(21cqw,12vh)}#page .midnight{gap:5px}}

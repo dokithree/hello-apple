@@ -1,0 +1,71 @@
+html:has(#merge){overflow:hidden;overscroll-behavior:none}
+#page .mergeLaunch,.mergeLaunch{color:#b7ee89;border:1px solid #577457;padding:12px 20px;margin:10px 0 24px}
+#merge{background:#080e16;color:#d1dfed;border:1px solid #425263;padding:0;width:min(94vw,970px,145dvh);max-width:none;max-height:98dvh;user-select:none;-webkit-user-select:none;font:18px/1.3 Fusion,monospace;overscroll-behavior:none}
+#merge::backdrop{background:#020610ed}
+#merge [hidden]{display:none}
+#merge button{color:#bfcee0;background:none;border:0;font:inherit;padding:10px;cursor:pointer;touch-action:manipulation}
+#merge button:hover,#merge button:focus-visible{color:#bcf792;background:#14261f}
+#merge header,#merge .scores{display:flex;align-items:center;justify-content:space-between}
+#merge header{background:#121d29;border-bottom:1px solid #354353;padding:0 8px}
+#merge strong{font:26px Fusion;color:#bdff92}
+#merge section{display:flex;align-items:center;padding:2%;gap:3%;justify-content:center}
+#merge article{width:min(61%,100vw,calc(93dvh - 148px))}
+#merge .scores{gap:10px;color:#91a5ba;height:40px}
+#merge b{font:22px Fusion;color:#ffda89;flex:1}
+#merge b:last-child{text-align:right}
+#merge .board{aspect-ratio:1;position:relative;touch-action:none;outline:none;cursor:pointer;container-type:inline-size;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#merge .tiles{position:absolute;inset:0;background:#263545;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);padding:1.4%;gap:1.4%;pointer-events:none}
+#merge .tiles div{background:#101a26;display:grid;place-items:center;font:10cqw Fusion;color:#f7faff;box-shadow:inset 0 -3px #0002}
+#merge .hint{position:absolute;inset:0;pointer-events:none;background:linear-gradient(45deg,transparent 49.8%,#cbe2ff38 50%,transparent 50.2%),linear-gradient(-45deg,transparent 49.8%,#cbe2ff38 50%,transparent 50.2%)}
+#merge i{position:absolute;color:#c2fb92;font:8cqw Fusion;translate:-50% -50%;left:50%;top:50%;background:#09121ee6;padding:0 1cqw}
+#merge i:first-child{left:10%}#merge i:nth-child(2){top:10%}#merge i:nth-child(3){left:90%}#merge i:last-child{top:90%}
+#merge .tip{text-align:center;color:#a9c1d7;font-size:16px;margin-top:10px}
+#merge aside{width:32%;background:radial-gradient(ellipse at center,#30241b77,transparent 70%)}
+#merge .seat{color:#b5e68c;font-size:16px}
+#merge .duo{display:flex;height:min(24dvh,175px);border-bottom:2px solid #967442;margin:18px 0}
+#merge img{width:50%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+#merge output{display:block;height:5em;line-height:1.5}
+#merge .veil{position:absolute;inset:0;background:#030710ce;display:grid;place-items:center}
+#merge .veil div{background:#111b28;border:1px solid #597086;padding:20px;display:grid;text-align:center;gap:8px}
+#merge .pop{animation:appearTile .12s}#merge .pulse{animation:pulseTile .15s}
+@keyframes appearTile{from{transform:scale(.65)}}@keyframes pulseTile{50%{transform:scale(1.08)}}
+@media(max-aspect-ratio:1/1),(max-width:650px) and (orientation:portrait){
+#merge{font-size:16px;width:min(96vw,590px)}
+#merge section{flex-direction:column-reverse;padding:3%}
+#merge aside{width:100%;display:flex;align-items:center;gap:4%;background:none}
+#merge .duo{margin:0;width:43%;height:min(14dvh,26vw)}
+#merge .seat{display:none}
+#merge output{height:auto;width:53%;font-size:15px}
+#merge article{width:min(100%,calc(79dvh - 136px))}
+}
+@media(max-height:490px) and (orientation:landscape){#merge{font-size:14px;width:95vw}#merge article{width:calc(94dvh - 115px)}#merge .scores{height:28px}#merge .tip{font-size:12px}#merge section{padding:1%}}
+#merge [hidden]{display:none!important}
+#page .mergeLaunch{margin:8px 8px 18px 0;padding:10px 13px;font-size:18px}
+#merge.arc .scores{font-size:16px;gap:8px}
+#merge.arc b{font-size:17px;text-align:right}
+#merge .flag{font-size:15px;padding:4px 7px;border:1px solid #b97574;color:#ffa5a5}
+#merge .flag[aria-pressed=true]{background:#f39089;color:#150d13}
+#merge .play{aspect-ratio:1;container-type:inline-size;outline:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#465677 #121a22;touch-action:pan-x pan-y pinch-zoom;-webkit-touch-callout:none;background:#101b24}
+#merge .play:has(.serpent){touch-action:none;overflow:hidden}
+#merge .matrix{display:grid;grid-template-columns:repeat(var(--w),1fr);grid-template-rows:repeat(var(--h),1fr);text-align:center;height:100%;cursor:pointer}
+#merge .matrix>div{display:grid;place-items:center;line-height:1}
+#merge .serpent{border:2px solid #618869;font:5cqw Fusion;background:#081416;touch-action:none}
+#merge .serpent>div{background:radial-gradient(circle,#324447 0 1px,transparent 1.3px);color:#a6ed85}
+#merge .serpent .head{background:#aff387;color:#0d241b}
+#merge .fruit:before{content:'';width:2.9cqw;height:2.9cqw;background:white;clip-path:polygon(50% 18%,65% 0,85% 0,69% 23%,87% 23%,100% 40%,100% 70%,80% 100%,56% 90%,28% 100%,0 70%,0 40%,14% 23%,47% 23%);filter:drop-shadow(0 0 3px white)}
+#merge .mines{--cell:max(30px,calc(100cqw / var(--w)));width:calc(var(--w)*var(--cell));height:calc(var(--h)*var(--cell));font:calc(var(--cell)*.63) Fusion;gap:1px;background:#111b26}
+#merge .closed,#merge .marked{background:#34485d;box-shadow:inset 2px 2px #50687d,inset -2px -2px #213041}
+#merge .marked,#merge .bomb{color:#ffa69f;font-family:monospace}
+#merge .open{background:#1a2633;color:#efb3ff}
+#merge .n1{color:#88c9ff}#merge .n2{color:#a9e490}#merge .n3{color:#ff958b}#merge .n4{color:#c0aaff}#merge .n5{color:#ffca76}
+@media(hover:hover){#merge .closed:hover{background:#51667e}}
+#merge,#merge *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#merge .play:focus,#merge .board:focus{outline:none}
+#merge .level{font-size:16px;color:#bcf792;background:#121f2a;padding:5px 8px;border:1px solid #48605a;letter-spacing:0}
+#merge .picker button{min-height:44px;text-align:left;border:1px solid #344755;font-size:16px}
+#merge .picker button[aria-pressed=true]{color:#baf58c;background:#1b322b;border-color:#799e68}
+#merge .picker button[aria-pressed=true]:before{content:'▶ '}
+#merge .picker [data-cancel]{text-align:center;border:none}
+#merge .picker small{color:#98a9be}
+#merge .matrix .impact{background:#ab393f;color:#fff;box-shadow:inset 0 0 0 2px #ffcd8d}
+@media(max-height:420px){#merge .picker div{gap:2px;padding:6px}#merge .picker button{min-height:32px;padding:4px 10px}}

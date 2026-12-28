@@ -1,0 +1,47 @@
+@media(min-width:741px){.cabinet .catalog{grid-template-rows:repeat(8,1fr)}}
+html:has(#cacheBox){overflow:hidden}
+#cacheBox{background:linear-gradient(#101e2c,#070e17);color:#dce9f7;border:1px solid #607990;width:min(94vw,580px);max-width:none;max-height:96dvh;padding:0;font:16px/1.4 Fusion,monospace;text-align:center;overscroll-behavior:contain;user-select:none;-webkit-tap-highlight-color:transparent}
+#cacheBox::backdrop{background:#02070df2}
+#cacheBox [hidden]{display:none}
+#cacheBox button{font:inherit;color:inherit;border:1px solid #42596e;background:#152536;padding:8px;touch-action:manipulation;cursor:pointer}
+#cacheBox button:disabled{opacity:.5}
+#cacheBox header,.bxActions,.bxWatch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cacheBox header{padding:8px;border-bottom:1px solid #304354;color:#ffda94;letter-spacing:1px}
+#cacheBox section{padding:10px}
+.bxBoard,.demo.boxDemo{display:grid;grid-template-columns:repeat(var(--cols,5),1fr);background:#23354a;gap:1px;padding:2px;container-type:inline-size}
+.bxBoard{width:min(98%,max(260px,54dvh),470px);margin:10px auto;box-shadow:0 0 0 2px #080f18,0 0 0 3px #394f65}
+.demo.boxDemo{grid-template-rows:repeat(5,1fr)}
+#cacheBox .bxBoard button,.boxDemo i{display:grid;place-items:center;position:relative;aspect-ratio:1;min-width:0;background:radial-gradient(#39485c 4%,#101c2a 5%);border:0;padding:0;opacity:1}
+:is(.bxBoard,.boxDemo) svg{width:83%;position:absolute;z-index:1;filter:drop-shadow(0 2px 0 #070b17)}
+:is(.bxBoard,.boxDemo) .rack:before{content:'';position:absolute;inset:1px;background:linear-gradient(#637a93 8%,#394e66 8% 24%,#192936 24% 29%,#34475d 29% 52%,#1c2a3c 52% 58%,#314155 58% 80%,#182639 80%);box-shadow:inset 3px 0 #ffffff0c,inset -3px 0 #0002}
+:is(.bxBoard,.boxDemo) .rack:after{content:'';position:absolute;left:15%;top:37%;width:10%;height:8%;background:#88bac7}
+:is(.bxBoard,.boxDemo) .bay:before{content:'';position:absolute;inset:13%;border:2px dashed #9ade83;background:#254337}
+:is(.bxBoard,.boxDemo) .crate:before{content:'';position:absolute;inset:7%;background:linear-gradient(45deg,transparent 42%,#f4ba69 42% 55%,transparent 55%),linear-gradient(-45deg,#995632 42%,#f4ba69 42% 55%,#995632 55%);border:3px solid #ffc87d;box-shadow:0 3px #673426,inset 0 0 0 2px #824721}
+:is(.bxBoard,.boxDemo) .stored:before{content:'✓';color:#c5ffae;display:grid;place-items:center;background:#32664e;border-color:#93ef97;box-shadow:0 3px #184439;font:6cqw monospace}
+.bxBoard .picked{outline:2px solid white;z-index:1}
+.bxBoard b{position:absolute;z-index:2;background:#c0f797;color:#132332;font:bold 7cqw/1 monospace}
+.bxStats,.bxTitle{color:#acdaef}
+.bxActions{margin:10px auto;max-width:460px}
+.bxActions button{flex:1}
+#cacheBox .bxActions button:last-child,#cacheBox .here{color:#b5f88e;border-color:#669259}
+.bxNote{color:#ffcf88;min-height:1.5em}
+.bxWatch{justify-content:center;min-height:52px;color:#bef4ad}
+.bxWatch img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated}
+#cacheBox small{color:#93acc5;font-size:13px}
+#cacheBox aside{padding:10px}
+#cacheBox aside div{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#cacheBox aside p{grid-column:1/-1;color:#ffcf88;margin:12px 0 4px}
+#cacheBox aside button{padding:10px 0}
+@media(max-width:420px){#cacheBox{font-size:14px}}
+#cacheBox .bxWatch{display:flex;align-items:stretch;gap:6px;margin:6px auto 10px;max-width:490px}
+.bxWatch>div{flex:1;display:flex;align-items:center;gap:5px;text-align:left;background:#101f29;border-top:2px solid currentColor;padding:5px;min-width:0}
+.bxWatch .bxK{color:#ffa398;background:#211d28}
+.bxWatch output{display:block;color:#dbe5ed;font-size:14px;line-height:1.3}
+.bxWatch img{flex:none;width:clamp(36px,10vw,60px);height:clamp(40px,11vw,62px)}
+#cacheBox .bxBoard{width:min(98%,calc(var(--cols)*min(13vw,72px)),max(235px,calc(51dvh * var(--cols) / var(--rows))));background:#09131f;box-shadow:none}
+#cacheBox .bxBoard button{background-color:#142433;box-shadow:inset 0 0 0 1px #1f3141}
+#cacheBox .bxBoard .void{visibility:hidden}
+#cacheBox .bxBoard .rack{background:none;box-shadow:none}
+#cacheBox .bxBoard .stored:before{font-size:5cqw}
+@media(max-width:460px){.bxWatch output{font-size:13px}.bxWatch>div{gap:3px;padding:4px}.bxWatch strong{font-size:13px}}
+#cacheBox .bxWatch[hidden]{display:none}

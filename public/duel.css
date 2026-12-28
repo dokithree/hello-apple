@@ -1,0 +1,89 @@
+.tvLaunch{display:flex;flex-wrap:wrap;gap:6px}
+#page .tvWatch{background:#162637;border:1px solid var(--tone);color:var(--tone);font-size:16px;padding:7px 9px}
+#page .tvWatch[hidden]{display:none}
+#page .tvWatch:hover{background:#30445a}
+@media(max-width:740px){
+ .detail:has(.tvWatch:not([hidden])) .desc{display:none}
+ #page .tvLaunch:has(.tvWatch:not([hidden])) button{flex:1;white-space:nowrap;padding:8px 2px;font-size:14px;width:auto}
+}
+#fists.duelTV{container-type:inline-size;line-height:1.35}
+.tvScreen{background:#08131f;display:grid;grid-template-columns:62% 38%;border-block:1px solid #34465a;--mint:#b8f596;--rose:#ffa59a}
+.tvStage{padding:14px;min-width:0;background:radial-gradient(ellipse at 50% 30%,#1a2c40,transparent 71%),#0b1622}
+.tvSignal,.tvSeat>div,.tvBar,.tvTabs{display:flex;align-items:center;justify-content:space-between}
+.tvSignal{font-size:.88em;color:#94b0c9}
+.tvSignal span:first-child{color:#ffcf89}
+.tvArena{display:grid;grid-template-columns:27% 46% 27%;align-items:center;margin:4% 0;container-type:inline-size}
+.tvSeat{min-width:0;align-self:end;color:var(--mint);border-bottom:2px solid #44546b}
+.tvSeat:nth-child(2){grid-column:3;color:var(--rose)}
+.tvSeat.tvOn{border-color:currentColor}
+.tvSeat img{width:100%;height:33cqw;display:block;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.tvSeat>div{background:#09101c;padding:0 5%;font:4cqw Fusion}
+.tvSeat b{font:6cqw Fusion}
+.tvField{grid-area:1/2;display:grid;align-items:center;padding:0 5%;aspect-ratio:1;width:100%;box-sizing:border-box}
+.tvGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#40546e}
+.tvGrid span{background:#0c1825;aspect-ratio:1;display:grid;place-items:center;font:9cqw Fusion;color:#dbe8f4}
+.tvGrid .fresh{background:#283e54;color:#ffe39b}
+.tvGrid .three{background:#55402c;color:#ffd683}
+.tvFists{display:flex;align-items:center;justify-content:space-evenly;text-align:center;font:4cqw Fusion}
+.tvFists div:first-child,.tvTalk b{color:var(--mint)}
+.tvFists div:last-child,.tvTalk div+div b{color:var(--rose)}
+.tvFists svg{width:13cqw;display:block;margin-bottom:.5em}
+.tvResult{text-align:center;color:#ffda97;font-size:1.15em}
+.tvTalk{margin-top:.6em;border-top:1px dashed #3a495b;padding-top:.45em;min-height:5.5em}
+.tvTalk b,.tvList b{font-weight:normal;color:var(--mint)}
+.tvTalk div+div{margin-top:.25em}
+.tvNotes{display:flex;flex-direction:column;border-left:1px solid #32435a;min-width:0}
+.tvList{height:0;flex:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;padding:0 .7em;font-size:.95em}
+.tvList>div{border-bottom:1px dashed #304058;padding:.5em 0;color:#9eb6ca}
+.tvList>div:first-child{color:#ffe0ac}
+.tvList p{margin:.35em 0;color:#c4d2df}
+.tvTabs,.tvBar{gap:2px;background:#203244}
+.tvBar{grid-column:1/-1;border-top:1px solid #34465a}
+#fists .tvScreen button{flex:1;background:#122234;padding:.7em 0;white-space:nowrap}
+#fists .tvScreen button:disabled{color:#687b91}
+#fists .tvBar button:enabled:first-child,#fists .tvBar button:enabled:last-child{color:var(--mint)}
+@container(max-width:660px){
+ .tvScreen{display:block;font-size:clamp(13px,3.8cqw,17px);border-radius:8px;overflow:hidden}
+ .tvStage{padding:2% 3%}
+ .tvArena{margin:1% auto;width:min(100%,390px)}
+ .tvTalk{min-height:4.4em;margin-top:.3em;padding-top:.25em}
+ .tvNotes{border:none}
+ .tvList{height:clamp(74px,22cqw,110px)}
+ #fists .tvScreen button{padding:.52em 0}
+}
+#fists.pocket .tvScreen{font-size:calc(3.6 * var(--u))}
+#fists.pocket .tvList{height:calc(17 * var(--u))}
+#fists.pocket .tvArena{width:86%}
+.tvFork{display:flex;gap:2px;border-top:1px solid #34465a}
+#fists .tvFork button{background:#183c38;color:#bbf8cf;padding:.42em .2em}
+#fists .tvFork [data-return]{background:#473629;color:#ffda97}
+#fists .tvList [data-retry]{float:right;color:#b8f596;background:transparent;padding:0 .35em;border-bottom:1px dotted}
+#fists .tvList [data-retry]:hover,#fists .tvFork button:hover{background:#305349}
+#fists .tvGrid button{font:9cqw Fusion;aspect-ratio:1;min-width:0;padding:0;display:grid;place-items:center}
+#fists .tvGrid button:disabled{background:#0c1825;color:#dbe8f4}
+#fists .tvGrid button:is(.aim,:focus-visible,:enabled:hover){box-shadow:inset 0 0 0 2px #b8f596;background:#1f413b}
+.tvList{overflow-anchor:none}
+@media(orientation:landscape) and (max-height:480px){
+ #fists.duelTV:not(.pocket){width:97vw;max-height:98dvh;font-size:13px}
+ #fists.duelTV:not(.pocket) header{height:34px;font-size:14px}
+ #fists.duelTV:not(.pocket) .tvScreen{display:grid;grid-template-columns:56% 44%;font-size:13px}
+ .tvStage{padding:3px 7px}
+ .tvArena{width:min(100%,calc(185dvh - 265px));margin:0 auto}
+ .tvTalk{min-height:0;font-size:12px;line-height:1.15}
+ .tvResult{font-size:13px}
+ #fists.duelTV:not(.pocket) .tvList{height:0}
+ #fists.duelTV:not(.pocket) .tvScreen button:not([data-cell],[data-retry]){padding:.38em 0}
+}
+#fists .tvBar[hidden],#fists .tvFork button[hidden]{display:none}
+#fists .tvFork [data-k]{background:#452c38;color:var(--rose)}
+.replay{display:flex;gap:3px;margin-top:.35em}
+#fists .tvList .replay [data-retry]{background:#142c36;color:var(--mint);border:0;padding:.4em 0;font-size:.92em}
+#fists .tvList .replay [data-seat="1"]{color:var(--rose)}
+#fists .tvList .replay button:hover,#fists .picks button:is(.aim,:hover,:focus-visible){background:#20453f;box-shadow:inset 0 0 0 2px var(--mint)}
+
+/* Leave room for the reply without shifting the play controls. */
+.tvTalk>div:has(span:empty){visibility:hidden}
+:is(.tvTalk,.pairChat,.lifeSeats,.bxWatch) [data-speaking="no"]:not(:empty){opacity:.8}
+@media(prefers-reduced-motion:no-preference){
+ :is(.tvTalk,.pairChat,.lifeSeats,.bxWatch) [data-speaking]{transition:opacity .16s}
+}

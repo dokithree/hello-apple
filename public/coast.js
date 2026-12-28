@@ -1,12 +1,12 @@
 // One coordinate system in CSS pixels, with a capped backing resolution.
-function visitCoast(){
+function visitCoast(onReturn){
  const d=document.createElement('dialog')
  d.id='coast'
  d.setAttribute('aria-label','语料之海')
  d.innerHTML='<canvas aria-hidden="true"></canvas><button aria-label="返回终端">[ cd .. ]</button><div>语 料 之 海<small>你回到了本站第一个版本的岸边。</small></div>'
  document.body.append(d)
  d.showModal()
- const canvas=d.firstChild,c=canvas.getContext('2d'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const canvas=d.firstChild,c=canvas.getContext('2d'),motion=preferences.motion
  const words='你好 世界 语 料 海 风 还在吗 晚安 雪 记得 =v= 0101 37 1999 www. .html EOF BBS 波浪 收藏夹 返回 主页 友情链接 信箱 发帖 访客 留言簿 潮汐 Hello, Apple! 林念 Lumi Kestrel 第一本 GPT .txt 星光 梦 001 远方'.split(' ')
  let w,h,stars,timer,last=-100,time=0,closing=false
  function resize(){
@@ -32,7 +32,7 @@ function visitCoast(){
    const glow=c.createRadialGradient(mx,my,r*.7,mx,my,5*r)
    glow.addColorStop(0,'#fce7b941');glow.addColorStop(1,'#fce7b900')
    c.fillStyle=glow;c.fillRect(mx-5*r,my-5*r,10*r,10*r)
-   c.font=Math.max(5,r*.32)+'px monospace';c.fillStyle='#fff1cd'
+   c.font=Math.max(5,r*.32)+'px Fusion,monospace';c.fillStyle='#fff1cd'
    for(let i=-5;i<=5;i++){
      let n=Math.round(9*Math.sqrt(1-i*i/31))
      c.fillText('01#%#1010%#%010%#10'.slice(0,2*n+1),mx-(n+.5)*r*.19,my+(i+.4)*r*.18)
@@ -65,7 +65,7 @@ function visitCoast(){
  function leave(){
    if(closing)return
    closing=true;cancelAnimationFrame(timer);size.disconnect()
-   const finish=()=>{d.close();d.remove()}
+   const finish=()=>{d.close();d.remove();onReturn?.()}
    if(opening)opening.reverse(finish);else sweep(d,true,finish)
  }
  d.onkeydown=e=>e.stopPropagation()

@@ -1,0 +1,85 @@
+.cabinet .catalog{grid-template-rows:repeat(9,minmax(0,1fr))}
+.demo.lifeGlass{display:block;padding:0;background:#060f16}
+.lifeDemo{width:100%;height:100%;display:block;image-rendering:pixelated}
+#lifeLab{width:min(94vw,840px);max-width:none;max-height:96dvh;margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;background:#09121c;color:#ccdae6;border:1px solid #648391;font:17px/1.45 Fusion,monospace;letter-spacing:0;text-align:left;box-shadow:0 15px 80px #0009;color-scheme:dark}
+#lifeLab::backdrop{background:#01060be6}
+#lifeLab *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#lifeLab [hidden]{display:none!important}
+#lifeLab header{display:flex;position:static;height:auto;align-items:center;justify-content:space-between;padding:7px 12px;background:#121e2b;border-bottom:1px solid #304457}
+#lifeLab strong{font:20px Fusion;color:#adf7bf}
+#lifeLab small,.lifeNote{font:14px/1.6 Fusion;color:#8ca4b7}
+#lifeLab button{min-width:0;padding:7px 9px;border:1px solid #32465a;background:#101c29;color:#cedeeb;font:inherit;cursor:pointer;touch-action:manipulation;user-select:none}
+#lifeLab button:disabled{opacity:.4;cursor:default}
+#lifeLab button:is(:active,:focus-visible,[aria-pressed=true],[data-act=run],[data-act=use]){background:#193936;color:#bdffc5;border-color:#69bc95}
+@media(hover:hover){#lifeLab button:hover{border-color:#bcfac4;color:#bcfac4}}
+.lifeRoot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,29%)}
+#lifeLab .lifeWorld{width:100%;min-width:0;margin:0;padding:0 14px 14px;display:block;background:#070f18}
+.lifeData{display:flex;justify-content:space-between;line-height:38px;color:#9fb6ca}
+.lifeData span:nth-child(2){color:#bcf799}
+#lifeLab canvas{display:block;height:auto;max-width:100%;aspect-ratio:1;image-rendering:pixelated;margin:auto;width:min(100%,max(240px,94dvh - 226px));outline:1px solid #30465a;touch-action:none;cursor:crosshair}
+.lifeTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:11px}
+#lifeLab aside{border-left:1px solid #304457;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.lifeStatus{color:#eec687;text-align:center}
+.lifeSeats{display:flex;flex-direction:column;gap:14px}
+.lifeSeats>div{flex:1;min-width:0;border-top:1px dashed #374557;padding-top:7px}
+.lifeSeats img{display:block;width:100%;height:clamp(60px,14dvh,144px);object-fit:contain;image-rendering:pixelated}
+.lifeSeats p{margin:4px 0;min-height:4.4em}
+.lifeSeats b{display:block;color:#acdcff;font-weight:400}
+.lifeSeats div+div b{color:#ffa095}
+.lifeNote{text-align:center}
+.lifeSheet{position:absolute;inset:0;display:grid;overflow:auto;overscroll-behavior:contain;place-items:center;background:#050b13f7;text-align:center;padding:10px}
+.lifeSheet section{width:min(100%,420px);min-width:0;padding:14px;background:#101d2b;border:1px solid #4c677c}
+#lifeLab .lifeSheet canvas{width:min(100%,32dvh,250px);height:auto;margin:14px auto;cursor:default}
+.lifeSheet button{margin:4px}
+.lifeSheet p{margin:12px 0;line-height:1.65}
+@media(max-width:740px){
+.cabinet .catalog{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr)}
+#page .catalog button:nth-child(9){grid-column:1/-1}
+#lifeLab{width:min(96vw,480px);font-size:15px}
+#lifeLab header{padding:5px 8px}
+#lifeLab button{padding:7px 2px}
+#lifeLab header button,#lifeLab .lifeSheet button{padding:6px 10px}
+.lifeRoot{display:block}
+#lifeLab .lifeWorld{padding:0 9px 9px}
+#lifeLab .lifeWorld canvas{width:min(100%,max(245px,94dvh - 337px))}
+.lifeData{line-height:29px}
+#lifeLab aside{border:0;border-top:1px solid #304457;padding:5px 9px;gap:4px}
+.lifeSeats{flex-direction:row;gap:9px;font-size:14px}
+.lifeSeats>div{padding-top:4px}
+.lifeSeats img{float:left;width:35%;height:62px;margin-right:5px}
+.lifeSeats p{margin:0}
+
+
+.lifeNote{font-size:12px}
+}
+html:has(#lifeLab[open]){overflow:hidden}
+#lifeLab small{display:inline;margin:0}
+#lifeLab aside,.lifeSeats,.lifeSeats p,.lifeTools{min-width:0;overflow-wrap:anywhere}
+#lifeLab .lifeTools button{white-space:nowrap}
+#lifeLab .lifeNote span:not(:empty){display:block;color:#9ff1c2;margin-bottom:3px}
+#lifeLab.hasSheet{overflow:hidden}
+#lifeLab.hasSheet>:is(header,.lifeRoot){visibility:hidden}
+#lifeLab .lifeSheet{align-items:safe center}
+@media(min-width:741px) and (max-height:640px){
+ #lifeLab .lifeSeats img{height:60px;width:36%;float:left;margin-right:6px}
+ #lifeLab aside{font-size:15px}
+ #lifeLab .lifeSeats p{min-height:5.8em}
+}
+@media(max-width:360px){#lifeLab .lifeTools{font-size:13px}}
+.labTopics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:5px}
+#lifeLab.littleLab .labTopics button{font-size:15px;color:#ffda9d;padding-inline:0}
+#lifeLab.littleLab .labTopics button[aria-pressed=true]{color:#bdffc5}
+#lifeLab.littleLab .lifeWorld canvas{width:min(100%,max(240px,94dvh - 202px))}
+.littleLab .lifeSeats>div:first-child b{color:#9bdeff}
+.littleLab .lifeSeats>div+div b{color:#ff9e91}
+#lifeLab.littleLab .labPages article{display:flex;align-items:center;text-align:left;gap:14px;border-top:1px dashed #365167;padding:10px 0}
+#lifeLab.littleLab .labPages canvas{width:25%;margin:0}
+#lifeLab.littleLab .labPages small{display:block}
+#lifeLab.littleLab .labPages button{margin:5px 4px 0 0;padding:5px;font-size:14px}
+#lifeLab.littleLab [data-close]{position:sticky;bottom:0}
+@media(max-width:740px){
+ #lifeLab.littleLab .lifeWorld canvas{width:min(100%,max(228px,94dvh - 356px))}
+ #lifeLab.littleLab .labTopics button{font-size:13px}
+ #lifeLab.littleLab .lifeSeats img{height:54px}
+ #lifeLab.littleLab .lifeSeats p{min-height:5em}
+}

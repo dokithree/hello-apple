@@ -1,6 +1,6 @@
 ;(()=>{
 const apple=document.querySelector('#apple'),img=apple.firstElementChild,caret=document.querySelector('#caret')
-const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const reduce=preferences.motion
 let count=0,flight
 function assemble(){
  if(reduce.matches||!img.naturalWidth)return
@@ -13,7 +13,7 @@ function assemble(){
  const start=performance.now()
  function frame(now){
  const t=Math.min(1,(now-start)/660)
- p.clearRect(0,0,120,120);p.font='bold 11px monospace'
+ p.clearRect(0,0,120,120);p.font='bold 11px Fusion,monospace'
  for(let i=0;i<144;i++){
  if(data[i*4+3]<90)continue
  let x=i%12*10,y=Math.floor(i/12)*10

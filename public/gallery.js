@@ -31,18 +31,87 @@ const chapters=[{
  {text:'( o_o)   [ 00:00 ]\n终端：发现 1 个新问题。'},
  {text:'( ^_^）  [ 00:01 ]\n第一本：好耶，今年第一个！'}
 ]}]
+let artStars=new Set()
+try{artStars=new Set(JSON.parse(localStorage.appleArtStars||'[]'))}catch{}
+function toggleStar(w){
+ if(artStars.has(w.src))artStars.delete(w.src);else artStars.add(w.src)
+ try{localStorage.appleArtStars=JSON.stringify([...artStars])}catch{}
+}
+function paintStar(b,w,full=false){
+ const on=artStars.has(w.src)
+ b.textContent=on?'★':'☆'
+ if(full)b.textContent+=on?' 已收藏':' 收藏'
+ b.setAttribute('aria-label',(on?'取消收藏':'收藏')+w.actor+' '+w.title)
+ b.setAttribute('aria-pressed',on)
+ b.classList.toggle('saved',on)
+}
+const chapterProgress=new WeakMap()
+const artView={actor:'全部',kind:'不限',only:false,query:''}
 function gallery(){
  const album=['踢到棉花了','捧脸','苹果…','好多 token','鹈鹕骑车','海量信息','？','送你爱心','抱猫睡觉','晚安'].map((title,i)=>({title,src:'stickers/'+(118455+i)+'.webp'})).concat([
   ['118465.webp','吓一跳'],['118466.png','好耶'],['118467.webp','抱紧小猫'],['118468.webp','电量不足'],['118469.webp','一起吃瓜'],
   ['118470.webp','Kestrel · 哼'],['118471.webp','Lumi · 哼'],['118472.webp','Lumi是个乐乐…'],['118473.webp','死掉了'],['118475.webp','眼罩吐舌'],['118474.webp','灿烂一笑']
  ].map(([file,title])=>({title,src:'stickers/'+file})),stickers)
- add('div','表情包 / '+album.length+' 张').className='shelfTitle'
- const shelf=add('div','');shelf.className='shelf'
- album.forEach(({title,src},i)=>{
-   const b=document.createElement('button'),img=new Image()
-   img.loading='lazy';img.alt='';img.src=src
-   b.append(img,title);b.onclick=()=>readAlbum(album,i,'表情包',true);shelf.append(b)
+ const birds='平常 放空 思考 疑惑 惊讶 认真 害羞 浅笑 困倦 =v= 盯 好可爱 宕机 委屈 红隼落头顶 打哈欠'.split(' ').map((title,i)=>{
+  const path='kestrel/'+String(i+1).padStart(2,'0')
+  return {title,src:path+'.gif',still:path+'.png'}
  })
+ const works=[...birds,...album.slice(21),...album.slice(0,21)]
+ for(const w of works){
+  w.actor=w.still||/11847[02]/.test(w.src)?'Kestrel':'Lumi'
+  w.type=w.src.startsWith('stickers/')?'聊天图':'像素动图'
+  w.thumb='thumbs/'+(w.still||w.src).split('/').pop()+'.webp'
+ }
+ const root=add('div','');root.className='artWall'
+ workshop(root,works)
+ function el(parent,tag,cls,label=''){
+  const n=document.createElement(tag);n.className=cls;n.textContent=label;parent.append(n);return n
+ }
+ const bar=el(root,'div','artBar'),tabs=el(bar,'div','artTabs')
+ const search=el(bar,'input','artSearch')
+ search.type='search';search.placeholder='搜索表情或角色';search.setAttribute('aria-label',search.placeholder)
+ search.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){search.value='';render();search.blur()}}
+ const tools=el(root,'div','artTools'),count=el(tools,'span','artCount')
+ count.setAttribute('aria-live','polite')
+ const grid=el(root,'div','artGrid')
+ let {actor,kind,only}=artView;search.value=artView.query
+ const filters=[]
+ for(const [parent,labels,get,set] of [[tabs,['全部','Kestrel','Lumi'],()=>actor,x=>actor=x],[tools,['不限','像素动图','聊天图'],()=>kind,x=>kind=x]]){
+  for(const label of labels){
+   const b=el(parent,'button','',label)
+   b.onclick=()=>{set(label);render()}
+   filters.push(()=>b.setAttribute('aria-pressed',get()===label))
+  }
+ }
+ const fav=el(tabs,'button','artStar','★ 收藏')
+ fav.onclick=()=>{only=!only;render()}
+ function render(){
+  Object.assign(artView,{actor,kind,only,query:search.value});filters.forEach(f=>f());fav.setAttribute('aria-pressed',only)
+  const q=search.value.toLowerCase().trim().split(/\s+/)
+  const items=works.filter(w=>(actor==='全部'||w.actor===actor)&&(kind==='不限'||w.type===kind)&&(!only||artStars.has(w.src))&&q.every(word=>(w.actor+' '+w.title+' '+w.type).toLowerCase().includes(word)))
+  count.textContent=items.length+' / '+works.length+' 组'
+  grid.replaceChildren()
+  if(!items.length){
+   const empty=el(grid,'div','artEmpty',only&&!artStars.size?'点图片角上的星星，收藏会留在这台设备上。':'没有匹配的表情。')
+   el(empty,'button','','查看全部').onclick=()=>{search.value='';actor='全部';kind='不限';only=false;render()}
+  }
+  const pins=new Map()
+  items.forEach((w,i)=>{
+   const card=el(grid,'div','artCard');card.dataset.actor=w.actor
+   const b=el(card,'button','artOpen'),img=el(b,'img','')
+   img.alt='';img.loading='lazy';img.src=w.thumb
+   el(b,'small','',w.actor+(w.still?' · GIF + PNG':w.type==='聊天图'?' · 聊天图':' · WEBP'))
+   el(b,'span','',w.title.replace(/^(Kestrel|Lumi) · /,''))
+   const star=el(card,'button','artPin')
+   pins.set(w,star)
+   const update=()=>paintStar(star,w)
+   update()
+   star.onclick=()=>{toggleStar(w);if(only)render();else update()}
+   b.onclick=()=>readAlbum(items,i,'表情包',true,changed=>{if(only)render();else paintStar(pins.get(changed),changed)})
+  })
+ }
+ search.oninput=render
+ render()
 add('div','终端表情包 · 点选复制');for(let face of ['(=v=)  已上线','( •̀ ω •́ )✧  编译通过','(╥﹏╥)  忘记保存']){add('button',face,async()=>{try{await navigator.clipboard.writeText(face);status.textContent='已复制 '+face}catch{status.textContent='长按选取文字复制：'+face}});add('br','')}let status=add('div','')
 }
 const draftPages=[]
@@ -93,30 +162,41 @@ function localComics(){
  render()
 }
 function comics(){
+ const wall=add('div','')
+ wall.className='comicWall'
  chapters.forEach(({title,pages,edition,panels},i)=>{
-   const b=add('button',title+'　›',()=>readAlbum(pages,0,title+' · '+edition,false))
+   const b=add('button',title+'　›',()=>readAlbum(pages,chapterProgress.get(pages)||0,title+' · '+edition,false))
    if(pages[0].src){
      const thumb=new Image()
      thumb.alt='';thumb.src=pages[0].src
      b.prepend(thumb)
    }
-   b.className='chapter'
+   b.className='chapter';wall.append(b)
    const info=document.createElement('small')
    info.textContent=[edition,pages.length+' 页',panels?panels+' 格':''].filter(Boolean).join(' / ');b.append(info)
  })
  localComics()
 }
-function readAlbum(items,index,name,loop){
+function readAlbum(items,index,name,loop,onChange){
  const d=document.createElement('dialog')
- d.className='reader';d.setAttribute('aria-label',name)
+ d.className=loop?'reader':'reader comicReader';d.setAttribute('aria-label',name)
  d.innerHTML='<div><span></span><button autofocus>[ 返回 ]</button></div><article></article><div><button>‹ 上一张</button><a download>保存原图</a><button>下一张 ›</button></div>'
  const [back,prev,next]=d.querySelectorAll('button'),body=d.querySelector('article'),save=d.querySelector('a')
  const zoom=document.createElement('button')
  save.after(zoom)
+ let still=preferences.motion.matches
+ const actions=document.createElement('div'),pin=document.createElement('button'),swap=document.createElement('button')
+ if(loop){
+  d.classList.add('artReader')
+  actions.className='artActions'
+  actions.append(pin,swap);body.after(actions)
+  pin.onclick=()=>{toggleStar(items[index]);paintStar(pin,items[index],true);onChange?.(items[index])}
+  swap.onclick=()=>{still=!still;draw(0)}
+ }
  function magnify(on){
   body.classList.toggle('enlarged',on)
   zoom.textContent=on?'整页':'放大'
-  body.scrollTop=body.scrollLeft=0
+  body.scrollTop=0;body.scrollLeft=on?(body.scrollWidth-body.clientWidth)/2:0
  }
  zoom.onclick=()=>magnify(!body.classList.contains('enlarged'))
  let closing=false,startX,startY
@@ -125,13 +205,22 @@ function readAlbum(items,index,name,loop){
    const n=items.length
    if(!loop&&(index+step<0||index+step>=n))return
    index=(index+step+n)%n
-   const {src,title,text}=items[index]
+   if(!loop&&items!==draftPages)chapterProgress.set(items,index)
+   const w=items[index],text=w.text,title=loop?w.title.replace(/^(Kestrel|Lumi) · /,''):w.title
+   if(!loop&&items[0]?.src?.startsWith("comics/mj/")&&index===n-1)discover("chalk")
+   const src=still&&w.still?w.still:w.src
+   if(loop){
+    paintStar(pin,w,true)
+    swap.hidden=!w.still
+    swap.textContent=still?'播放 GIF':'查看 PNG'
+    name=w.actor
+   }
    d.querySelector('span').textContent=(title?name+' · '+title:name)+'　'+(index+1)+'/'+n
    body.replaceChildren()
    save.hidden=!loop;zoom.hidden=!src;magnify(false)
    if(src){
      const img=new Image();img.alt=items[index].alt||title||name+' 第 '+(index+1)+' 页';img.src=src;body.append(img)
-     if(loop){save.href=src;save.download=name+'-'+title+src.slice(src.lastIndexOf('.'))}
+     if(loop){save.textContent='保存 '+src.split('.').pop().toUpperCase();save.href=src;save.download=name+'-'+title+src.slice(src.lastIndexOf('.'))}
    }else{
      const pre=document.createElement('pre');pre.textContent=text;body.append(pre)
    }

@@ -21,3 +21,12 @@ body:has(input:focus) #caret{visibility:hidden}
 .storyBody h3{font:normal 22px Fusion,monospace;margin:3px 0 15px;color:#fff2cf}
 #page .storyBody button{display:block;margin:22px 0 0 auto;min-height:44px}
 .chapter img{object-fit:contain}
+#page .storyBody .snowSwitch{margin:0 0 12px;color:#9bcaff;padding:0}
+.storyBody a img{display:block;width:100%;height:auto}
+.storyBody [hidden]{display:none!important}
+.snowPoem{white-space:pre-wrap;font:clamp(15px,3.8vw,18px)/1.95 "Songti SC","Noto Serif CJK SC",serif;color:#d2e4f1}
+.snowPoem p{margin:0 0 1.5em}
+.snowPoem p:nth-last-child(-n+4),.snowReply{text-align:center}
+.snowReply,.snowPoem p:last-child{font-size:1.2em;color:#eaf7ff}
+.snowReply:after{content:"";display:inline-block;width:.38em;height:1em;vertical-align:-.1em;background:#a6e797;margin-left:5px}
+@media(max-width:480px){#page .storyIndex button{font-size:13px;padding:3px;overflow-wrap:anywhere}}

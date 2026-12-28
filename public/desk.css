@@ -1,0 +1,230 @@
+#paneSnow{inset:0 10% 16%!important;width:80%;height:84%;border:7px solid transparent;box-sizing:border-box}
+.sheet svg{display:block;width:100%;font-family:Fusion,monospace}
+.sheet [data-step]{transition:opacity .5s}
+#windowLink.lampOff:after{filter:brightness(.33);animation:none;box-shadow:none}
+#tuning #album{width:100%;background:#132436;color:#ffdda6;border:1px solid #455668;padding:9px;font:15px Fusion,monospace}
+#playShelf{margin:auto;width:min(90vw,545px);padding:18px;background:#0c192a;color:#ffdb98;border:2px solid #70849e;font:17px Fusion,monospace}
+#playShelf::backdrop{background:#050c18bb}
+#playShelf header{display:flex;justify-content:space-between;align-items:center}
+#playShelf div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+#paperDesk #playShelf button{background:#182f44;padding:12px 4px;min-height:44px;font-size:15px;color:#cbeac5}
+#playShelf small{display:block;margin-bottom:5px;color:#8eb7da}
+#paperDesk #playShelf button:hover{background:#314660}
+#playShelf p{color:#b3c9dc;font-size:14px;line-height:1.5;margin:0}
+#scene:has(#paperDesk:not([hidden])){height:clamp(510px,70svh,720px)}
+#scene:fullscreen{height:100dvh!important;width:100vw}
+#inside.atDesk,#inside.atDesk+#talk{visibility:hidden}
+#paperDesk:not([hidden]){position:absolute;inset:0;overflow:hidden;isolation:isolate;white-space:normal;line-height:1.15;background:#161528;container-type:size;display:block}
+#paperDesk>*{position:absolute}
+#paperDesk button,.dockKeys button{font:15px Fusion,monospace;letter-spacing:0;cursor:pointer}
+.deskSky{inset:0 6% 36%;border:9px solid #302337;box-shadow:0 7px #795042,0 14px #221929;background:#0c1c32}
+.deskSky #view,.deskSky #paneSnow{width:100%;height:100%;inset:0!important;border:0;box-shadow:none}
+.deskSky:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.6%,#352d40 49.6% 50.4%,transparent 50.4%),#0c143044;box-shadow:inset 0 0 50px #091124}
+#paperDesk:before,#paperDesk:after{content:'';position:absolute;z-index:1;top:0;left:0;width:19%;height:64%;background:repeating-linear-gradient(90deg,#241f39 0 17%,#35314c 17% 29%,#1c1b31 29% 46%);clip-path:polygon(0 0,100% 0,80% 35%,45% 69%,59% 100%,0 100%);pointer-events:none}
+#paperDesk:after{right:0;left:auto;transform:scaleX(-1)}
+.fairy{right:8%;top:10%;z-index:2;color:#ffd497;font-size:clamp(14px,2cqw,21px);text-shadow:0 0 7px #ffba56;transform:rotate(-4deg)}
+.plant,.fruit{bottom:37%;left:11%;z-index:2;width:3.4%;image-rendering:pixelated}
+.plant{left:15%;font-size:3cqw}
+.wood{inset:65% 0 0;z-index:3;border-top:5px solid #a96c4b;background:repeating-linear-gradient(178deg,#ffcc9607 0 3px,transparent 3px 24px),linear-gradient(#624038,#341e2b);box-shadow:0 -4px #281e27}
+.lamplit .wood{background:radial-gradient(ellipse at 74% 18%,#ffb34f80,transparent 52%),repeating-linear-gradient(178deg,#ffcc9609 0 3px,transparent 3px 24px),linear-gradient(#88533f,#462532)}
+.monitors{inset:0;pointer-events:none;z-index:2}
+.deskFace{position:absolute;bottom:34%;height:53%;width:39%;left:13%;transition:all .62s ease}
+.deskFace+div{left:48%}
+.deskFace img{width:100%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated;cursor:pointer;pointer-events:auto}
+.deskFace span{display:none}
+.activePlay .deskFace{left:4%;width:31%;height:45%}
+.activePlay .deskFace+div{left:65%}
+.visiting .deskFace{width:24%;left:1%}
+.visiting .deskFace+div{left:75%}
+#paperDesk .consolePad{z-index:5;top:75%;left:50%;transform:translate(-50%,-50%);width:min(25cqw,32cqh);background:#201c2a;border:5px solid #514655;border-radius:12px;box-shadow:0 7px #171523,0 12px #160e2044;padding:6px;display:grid;justify-items:center;transition:top .6s,width .6s}
+#paperDesk.activePlay .consolePad{top:57%;width:min(38cqw,46cqh)}
+#paperDesk.visiting .consolePad{visibility:hidden}
+#paperDesk .consolePad button{color:#f9ddaf;padding:6px}
+.consolePad:before,.consolePad:after{content:'';position:absolute;top:14px;left:7%;width:6px;height:6px;background:#bdef8f;box-shadow:0 0 6px #9bcf56}
+.consolePad:after{right:7%;left:auto;background:#ff927a}
+.deskBoard,.consolePad [data-act=hand]{display:none}
+.activePlay .deskBoard{display:grid;grid-template-columns:repeat(3,1fr);width:82%;gap:3px;background:#616578}
+#paperDesk .deskBoard button{background:#0a1424;aspect-ratio:1;font:clamp(19px,5cqh,36px)/1 monospace;width:100%;padding:0;opacity:1}
+#paperDesk .deskBoard .won{background:#52423c}
+.activePlay .consolePad [data-act=hand]{display:block}
+.deskBar,.options{z-index:10;top:8px;left:2%;right:2%;display:flex;gap:6px}
+#paperDesk .deskBar button,#paperDesk .options button,.dockKeys button{background:#090e1cdf;color:#ffe6b7;padding:9px}
+.deskBar button:nth-child(2){margin-left:auto}
+.options{top:52px;justify-content:flex-end;flex-wrap:wrap}
+.options[hidden]{display:none}
+.deskClock{z-index:5;right:7%;bottom:5%;font-size:clamp(16px,3cqw,30px);background:#191422;color:#ffe2a2;border:4px solid #514354;box-shadow:0 5px #241528;padding:4px 12px;text-align:center}
+.deskClock small{display:none;font-size:13px}
+.deskClock:hover small,[data-year] .deskClock small{display:block}
+.deskCaption{z-index:6;bottom:3%;left:50%;transform:translateX(-50%);max-width:48%;color:#fff2d1;background:#110e1ddd;padding:6px 10px;font-size:15px;text-align:center}
+.deskCaption:empty{display:none}
+.sheet{z-index:4;bottom:6%;left:6%;width:22%;background:repeating-linear-gradient(#f2dbaf 0 12px,#d9c7ac 12px 13px);box-shadow:0 4px #c6936a,0 8px #260e2355;padding:6px;transform:rotate(-5deg);transition:all .6s}
+.sheet svg{width:100%;display:block}
+#paperDesk .sheet button{color:#613839;padding:3px 8px;font-size:13px}
+.activePlay .sheet{left:3%;width:18%}
+#paperDesk .cup{z-index:5;top:61%;left:21%;background:#72976b;width:5.4%;height:11%;border:4px solid #241d29;box-shadow:inset 5px 0 #fff3ac66,inset -6px 0 #110c2444,0 5px #301b2666;transition:left .65s;padding:0}
+#paperDesk .red{left:74%;background:#b64e4a}
+#paperDesk.activePlay .cup{left:12%}
+#paperDesk.activePlay .red{left:79%}
+.cup:after{content:'';position:absolute;top:15%;height:45%;width:30%;border:4px solid #f3c28b;right:100%}
+.cup:before{content:'∫';position:absolute;bottom:100%;left:0;width:100%;font-size:28px;color:#ffebcdbb;border-bottom:4px solid #ebc18e}
+#paperDesk [data-act=lamp]{z-index:4;right:3%;bottom:26%;height:36%;width:10%;padding:0;background:linear-gradient(90deg,transparent 67%,#ae6f42 67% 74%,transparent 74%);border-bottom:10px solid #cb874c}
+[data-act=lamp] i{display:block;position:absolute;top:0;left:-18%;width:110%;height:32%;background:#975039;clip-path:polygon(24% 0,81% 0,100% 100%,0 100%)}
+.lamplit [data-act=lamp] i{background:linear-gradient(#f9c77c,#cf7332 82%,#fff4a6 82%)}
+.lamplit [data-act=lamp]:after{content:'';position:absolute;inset:31% 9% -20% -110%;background:linear-gradient(#ffca6044,transparent);clip-path:polygon(46% 0,100% 0,100% 100%,0 100%);pointer-events:none}
+#playShelf{inset:0;z-index:20}
+@media(max-width:680px){
+#paperDesk .deskBar button{font-size:13px;padding:9px 5px}
+.deskFace{width:54%;left:-2%;bottom:35%}.deskFace+div{left:48%}
+.activePlay .deskFace,.visiting .deskFace{width:42%;left:4%;bottom:56%;height:33%}
+.activePlay .deskFace+div,.visiting .deskFace+div{left:54%}
+#paperDesk.activePlay .consolePad{top:65%;width:min(48cqw,34cqh)}
+#paperDesk .consolePad{width:35cqw}
+#paperDesk .cup{width:9%;height:8%}
+#paperDesk .deskClock{right:2%;bottom:8%;padding:2px 4px}
+.sheet{left:2%}.deskCaption{bottom:1%;font-size:13px}
+#paperDesk [data-act=lamp]{right:0;width:11%}
+}
+dialog.docked::backdrop{background:transparent!important;backdrop-filter:none!important}
+dialog.docked:is(#fists,#lifeLab){position:fixed!important;inset:var(--cy) auto auto var(--cx)!important;transform:translate(-50%,-50%)!important;animation:none!important;width:calc(2 * var(--unit) + 26px)!important;max-width:95vw!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:6px!important;background:#121525!important;border:4px solid #514758!important;box-shadow:0 7px #1b1425!important;border-radius:10px;cursor:default}
+dialog.docked:is(#fists,#lifeLab) :is(header,.trialKeys,.trialAside,.trialTop,.trialNote,.pairMove,.pairChat,.lifeTools,.labTopics,.lifeData,.tvSignal,.tvResult,.tvTalk,.tvNotes,.tvBar,.tvSeat,.trialBoard[data-solo],.veil,.pocketPad){display:none!important}
+dialog.docked:is(#fists,#lifeLab) :is(.trialBody,.trialPlay,.tvScreen,.tvStage,.tvArena,.tvField,.lifeRoot,.lifeWorld){display:block!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important}
+dialog.docked#lifeLab .lifeRoot>:not(.lifeWorld),dialog.docked#lifeLab .lifeWorld>:not(canvas),dialog.docked#fists .tvScreen>:not(.tvStage){display:none!important}
+dialog.docked#fists .pairStage{display:grid!important;gap:4px!important}
+dialog.docked#fists .pairLane{padding:2px!important;min-height:0}
+dialog.docked#fists .pairLane .trialBoard,dialog.docked#fists .echoSky{width:100%!important;height:auto!important;aspect-ratio:1;gap:1px}
+dialog.docked#fists .pairName{display:flex;flex-wrap:wrap;font-size:12px;padding:2px}
+dialog.docked#lifeLab canvas{width:var(--unit)!important;height:auto!important;display:block;margin:auto}
+dialog.docked#fists .tvFists{width:100%;height:var(--unit);font-size:18px}
+.dockKeys:not([hidden]){display:flex;justify-content:space-between}
+.dockKeys button{font-size:14px}
+.stillUI #paperDesk *{transition:none!important;animation:none!important}
+#paperDesk .cup{background:#769655!important;border-top:5px solid #dfc788!important}
+#paperDesk .cup.red{background:#b84f48!important}
+#paperDesk .cup.red:after{right:auto;left:100%}
+#paperDesk [data-act=lamp]{background:linear-gradient(90deg,transparent 67%,#ae6f42 67% 74%,transparent 74%)!important;transition:transform .55s;transform-origin:right bottom}
+#paperDesk.activePlay [data-act=lamp]{transform:translateX(30%) scale(.48)}
+#paperDesk.visiting .deskCaption{visibility:hidden}
+#paperDesk .deskFace{z-index:1}
+#paperDesk .monitors{z-index:3}
+#paperDesk .wood{z-index:3}
+#paperDesk .plant{font-size:0;width:3cqw;height:2cqw;background:#c2825d;border-top:4px solid #e4af72}
+.plant:before{content:'';position:absolute;bottom:100%;left:42%;width:15%;height:160%;background:#94bd68;box-shadow:-.6cqw -.4cqw #94bd68,.55cqw .4cqw #568054}
+#paperDesk .consolePad [data-act=near]{width:100%;min-height:37px}
+#paperDesk .deskBoard button{background-color:#102031!important}
+#paperDesk .deskBoard .won{background-color:#644637!important}
+.deskBar{transition:opacity .45s}
+.restUI .deskBar:not(:hover){opacity:0}
+#paperDesk .deskClock.detail small{display:block}
+.deskClock{cursor:pointer}
+#paperDesk .cup:before{content:'〰';color:rgb(255 249 221 / var(--steam,1));line-height:1.4;font-size:22px}
+#paperDesk .cup:after{border-radius:4px}
+#paperDesk .cup{border-radius:3px 3px 9px 9px}
+#paperDesk .cup.red{box-shadow:inset 5px 0 #fff3ac66,inset -6px 0 #110c2444,0 5px #301b2666}
+#paperDesk .deskFace img{transition:filter .45s}
+.activePlay .deskFace.playing img{filter:brightness(1.08)}
+.activePlay .deskFace.playing:after{content:'▸ · ·';position:absolute;right:3%;top:70%;color:#b0e88c;font-size:20px}
+.activePlay .deskFace+div.playing:after{content:'· · ◂';left:3%;color:#ff927b}
+#paperDesk .deskSky{transition:inset .55s}
+@media(prefers-reduced-motion:no-preference){
+#paperDesk .cup:before{animation:wisp 4s steps(6) infinite}
+#paperDesk .cup.red:before{animation-delay:-1.5s}
+#paperDesk[data-daily="0"] .deskFace img{animation:doze 6s steps(5)}
+#paperDesk[data-daily="0"] .deskFace+div img{animation-delay:2s}
+#paperDesk[data-daily="2"] .sheet{animation:pass 7s steps(10)}
+#paperDesk[data-daily="5"] .deskFace:first-child img{animation:peek 5s steps(5)}
+}
+@keyframes wisp{50%{text-indent:8px;line-height:2}}
+@keyframes doze{50%{translate:0 5px}}
+@keyframes pass{50%{translate:25px 0}}
+@keyframes peek{50%{translate:8px 0}}
+@media(max-width:700px){#paneSnow{left:2%!important;width:96%}}
+dialog.docked#fists :is(.tvField,.tvFists,.tvStage,.tvArena,.tvScreen){min-height:0!important;aspect-ratio:auto!important}
+/* Window projection. Keep portrait baselines fixed at the desk edge. */
+:is(#paperDesk,#playShelf,#fists,#lifeLab),:is(#paperDesk,#playShelf,#fists,#lifeLab) *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:is(#paperDesk,#playShelf,#fists,#lifeLab) :focus:not(:focus-visible){outline:none}
+:is(#paperDesk,#playShelf,#fists,#lifeLab) :focus-visible{outline:2px solid #ffe3a1;outline-offset:-2px}
+.restUI .deskBar:focus-within{opacity:1}
+#paperDesk .deskFace{transition:left .58s ease,width .58s ease,height .58s ease;bottom:34%}
+#paperDesk.activePlay .deskFace{left:-2%;width:33%;height:49%}
+#paperDesk.activePlay .deskFace+div{left:69%}
+#paperDesk.activePlay .consolePad{z-index:2;top:36%;width:min(47cqw,52cqh);box-sizing:border-box;grid-template-columns:1fr auto;padding:5px;transition:none;border:3px solid #786b72;background:#141827f5;box-shadow:0 4px #221925,0 0 24px #8acaff30}
+#paperDesk.activePlay .deskBoard{grid-area:1/1/2/3;width:min(100%,43cqh,calc(56cqh - 54px));margin:auto}
+#paperDesk.activePlay .consolePad button[data-act]{font-size:13px;min-height:32px;padding:4px}
+#paperDesk.activePlay .consolePad:before,#paperDesk.activePlay .consolePad:after{display:none}
+#paperDesk .consolePad{transition:none}
+#paperDesk.activePlay .deskFace img{pointer-events:none}
+@container (aspect-ratio < 1/1){
+ #paperDesk.activePlay .deskFace{width:44%;height:45%;left:-6%}
+ #paperDesk.activePlay .deskFace+div{left:62%}
+ #paperDesk.activePlay .consolePad{width:min(57cqw,46cqh);top:31%}
+}
+@media(prefers-reduced-motion:reduce){#paperDesk .deskFace{transition:none}}
+#paperDesk:not(.activePlay) .projection,#paperDesk.activePlay .handheld,#paperDesk.visiting .projection{display:none}
+#paperDesk.activePlay .projection{width:min(54cqw,53cqh);top:35%;grid-template-columns:1fr 1fr}
+#paperDesk.activePlay .deskBoard{width:min(100%,45cqh,calc(57cqh - 52px));grid-template-columns:repeat(3,minmax(0,1fr))}
+#paperDesk .deskBoard button{min-width:0;min-height:0}
+@container (aspect-ratio < 1/1){
+ #paperDesk.activePlay .projection{width:min(72cqw,51cqh);top:32%}
+ #paperDesk.activePlay .deskFace{width:39%;left:-7%}
+ #paperDesk.activePlay .deskFace+div{left:68%}
+}
+dialog.docked:is(#lifeLab,#fists){box-sizing:border-box!important;max-height:96dvh!important;overflow:auto!important;overscroll-behavior:contain}
+dialog.docked:is(#lifeLab,#fists.duelTV){width:min(90vw,calc(var(--unit) * 1.22 + 24px))!important}
+dialog.docked#lifeLab canvas{max-width:100%!important;width:calc(1.1 * var(--unit))!important}
+dialog.docked#fists .pairStage{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+dialog.docked#fists .trialBoard{margin:0 auto!important}
+dialog.docked#fists .pairName{line-height:1.2;justify-content:space-between}
+dialog.docked#fists .tvFists svg{width:min(12vw,15dvh)}
+dialog.docked:is(#lifeLab,#fists) .dockKeys button{font:14px Fusion,monospace;padding:7px;min-height:32px;color:#ffe6b7;background:#152639}
+#paperDesk .projection button[data-act]{width:100%}
+/* 1-bit silhouettes, nearest-neighbour interiors. */
+#page #paperDesk .cup,#page #paperDesk .cup.red{
+ background:transparent url(desk-pixels/tea.png?v=100) center/contain no-repeat!important;
+ border:0!important;border-radius:0;box-shadow:none;image-rendering:pixelated
+}
+#page #paperDesk .cup.red{background-image:url(desk-pixels/berry.png?v=100)!important}
+#page #paperDesk .cup{width:clamp(40px,9cqw,12cqh);height:auto;aspect-ratio:20/18;top:66%;transform:translate(-40%,-50%)}
+#page #paperDesk .red{transform:translate(-25%,-50%)}
+#page #paperDesk .cup:after{display:none}
+#page #paperDesk .cup:before{content:'';position:absolute;top:auto;bottom:99%;left:34%;width:56%;height:46%;background:url(desk-pixels/steam.png?v=100) center/contain no-repeat;border:0;opacity:var(--steam,1);image-rendering:pixelated}
+#page #paperDesk .red:before{left:10%}
+@media(prefers-reduced-motion:no-preference){#page #paperDesk .cup:before{animation:teaCloud 3s steps(4) infinite}#page #paperDesk .red:before{animation-delay:-1.6s}}
+@keyframes teaCloud{50%{translate:2px -5px}}
+#page #paperDesk [data-act=lamp]{background:none!important;border:none!important;box-shadow:none;right:1%;bottom:29%;width:min(14cqw,20cqh);height:auto;aspect-ratio:26/40;transform:none}
+#page #paperDesk [data-act=lamp] i{inset:0;width:100%;height:100%;clip-path:none;background:url(desk-pixels/shade.png?v=100) center/contain no-repeat;image-rendering:pixelated;z-index:1}
+#page #paperDesk.lamplit [data-act=lamp] i{background-image:url(desk-pixels/light.png?v=100)}
+#page #paperDesk.lamplit [data-act=lamp]:after{inset:39% -10% -6% -29%;background:linear-gradient(#ffce572b,transparent);clip-path:none}
+#page #paperDesk.activePlay [data-act=lamp]{transform:scale(.63)}
+#paperDesk .consolePad,dialog.docked:is(#fists,#lifeLab){
+ border-radius:0!important;border:0!important;padding:10px!important;
+ background:#101628!important;box-shadow:inset 0 3px #938093,inset 3px 0 #756279,inset -3px -4px #31283e,inset 0 0 0 6px #51445d!important;
+ mask:linear-gradient(#000 0 0) center/calc(100% - 16px) 100% no-repeat,linear-gradient(#000 0 0) center/calc(100% - 8px) calc(100% - 8px) no-repeat,linear-gradient(#000 0 0) center/100% calc(100% - 16px) no-repeat
+}
+#paperDesk .consolePad button,dialog.docked .dockKeys button{border-radius:0!important}
+#page #paperDesk .handheld{padding:12px 23px 14px!important;background:#41354f!important;min-width:122px}
+#page #paperDesk .handheld button{width:100%;background:#151929;color:#ffdfa8;box-shadow:0 -3px #251e35,0 3px #78617b;font-size:clamp(12px,2cqw,17px);white-space:nowrap}
+#paperDesk .handheld:before,#paperDesk .handheld:after{top:44%;width:5px;height:5px;box-shadow:none}
+#paperDesk .handheld:after{box-shadow:-4px 7px #f5b276}
+#paperDesk.visiting .fairy{opacity:0}
+@container (aspect-ratio < 1/1){
+ #paperDesk.activePlay .projection{top:27%;width:min(68cqw,43cqh)}
+ #paperDesk.activePlay .deskBoard{width:min(100%,calc(48cqh - 60px))}
+ #page #paperDesk .cup{width:12cqw}
+}
+#paperDesk .deskClock time{display:block;font:inherit;letter-spacing:0;color:#ffe2a2}
+#paperDesk .handheld{box-sizing:border-box}
+#page #paperDesk .handheld button{padding:5px 1px}
+#paperDesk .projection .deskBoard button{height:auto}
+#page #paperDesk .cup{min-width:0;min-height:0}
+#paperDesk.activePlay .deskBar{opacity:1;visibility:visible}
+#paperDesk .deskBoard{container-type:inline-size;background:#536e83;gap:2px;outline:2px solid #536e83}
+#page #paperDesk .deskBoard button{font:22cqw/1 Fusion,monospace;letter-spacing:0;display:grid;place-items:center;background:#102031!important}
+#page #paperDesk .deskBoard button.won{background:#493320!important;color:#ffdf8c!important}
+#paperDesk dialog.docked:is(#fists,#lifeLab){position:absolute!important;z-index:7;max-height:calc(100% - 50px)!important}
+#paperDesk .consolePad,#paperDesk dialog.docked:is(#fists,#lifeLab){background:#101b2b!important;box-shadow:inset 0 0 0 3px #536779!important;mask:none;border-radius:0!important}
+#page #paperDesk .handheld button{box-shadow:none;background:#101b2b}
+#page #paperDesk .handheld{background:#364152!important}
+#page #paperDesk.lamplit [data-act=lamp]:after{display:none}
+#paperDesk.lamplit .wood{background:linear-gradient(#854f3b,#502e36)}
+#paperDesk .fairy{text-shadow:none}
+#paperDesk .deskBar,#paperDesk .options{z-index:15}
