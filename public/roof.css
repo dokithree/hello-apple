@@ -131,11 +131,10 @@
 #page .letter [data-send]{margin-left:auto;border:1px solid #7aaa86;background:#172f30}
 #page .letter button:disabled{opacity:.45}
 .midnight .mail{z-index:7;color:#ffde95;text-shadow:0 0 10px gold;pointer-events:none;font:32px Fusion,monospace;translate:-50% -50%}
-.midnight .practice,.yearHint{z-index:6;left:2%;bottom:1%;font-size:clamp(12px,1.6cqw,17px);color:#ffdc99}
-#page .practice button{font:inherit;color:#ffd690;background:#091829dc;padding:5px 8px}
-.midnight .practice [data-stop]{display:none}
-.midnight:is(.finale,.playing) .practice [data-stop]{display:inline-block}
-.midnight.playing .practice [data-jump]{display:none}
+.midnight .replayControls,.yearHint{z-index:6;left:2%;bottom:1%;font-size:clamp(12px,1.6cqw,17px);color:#ffdc99}
+#page .replayControls button{font:inherit;color:#ffd690;background:#091829dc;padding:5px 8px}
+.midnight .replayControls [data-stop]{display:none}
+.midnight:is(.finale,.playing) .replayControls [data-stop]{display:inline-block}
 .midnight.finale :is(.roofTime,.roofMenu,.miniPad),.midnight.yearHold .booth{visibility:hidden;opacity:0;pointer-events:none}
 .midnight .booth{transition:opacity .25s,visibility .25s}
 .midnight.dimming{box-shadow:inset 0 0 0 100vmax #02091955}
@@ -149,9 +148,9 @@
 .midnight.finale .yearPair,.midnight.finale .roofSpeech{z-index:2}
 @container roof (aspect-ratio < 1.38){
  #page .roofMenu button{height:clamp(36px,7cqh,54px);font-size:clamp(13px,3.8cqw,20px);gap:.42em}
- .midnight .practice{bottom:auto;top:8%;left:50%;transform:translateX(-50%);white-space:nowrap}
+ .midnight .replayControls{bottom:auto;top:8%;left:50%;transform:translateX(-50%);white-space:nowrap}
  .midnight .turnYear{top:23%}
- .midnight.playing .practice{top:1%}
+ .midnight.playing .replayControls{top:1%}
  .midnight .yearHint{top:5%;bottom:auto}
 }
 .midnight.offSeason .roofTime{visibility:hidden}

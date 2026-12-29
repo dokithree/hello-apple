@@ -1,4 +1,4 @@
-// Both views sample the same local clock. A rehearsal only offsets the special playhead.
+// Both scenes use local time. Only archived episodes have a separate playhead.
 const midnight=(()=>{
  const colors=['#ffcb80','#9edfff','#ffa4bd','#bcf396']
  const positions=[[.24,.33],[.76,.28],[.42,.24],[.62,.37]]
@@ -62,22 +62,22 @@ const midnight=(()=>{
  }
  function attach(host,render,room=false){
   const draw=skyShow(host,room)
-  let preview=0,manual=0,suppressed=0,active=false,played=false,timer,closed=false
+  let manual=0,suppressed=0,active=false,played=false,timer,closed=false
   const blocked=()=>document.hidden||document.querySelector('dialog:modal')
   function tick(){
    clearTimeout(timer)
    if(closed||!host.isConnected)return
    const now=Date.now(),{year,elapsed}=clock(now)
    const live=elapsed>=-10000&&elapsed<14800
-   if(live){manual=0;preview=0}
-   if(blocked()){preview=manual=0;if(live)suppressed=year}
-   if(preview&&now-preview>=14800)preview=0
+   if(live){manual=0}
+   if(blocked()){manual=0;if(live)suppressed=year}
+
    if(manual&&now-manual>=4300)manual=0
-   const show=!!preview||live&&suppressed!==year
-   const t=preview?now-preview:elapsed
+   const show=live&&suppressed!==year
+   const t=elapsed
    const phase=manual?now-manual:show?t:-1
    if(phase>=300&&phase<650&&!blocked()){
-    if(manual||preview){if(!played){played=true;boom()}}
+    if(manual){if(!played){played=true;boom()}}
     else if(heard!==year){heard=year;boom()}
    }
    if(room) {
@@ -85,38 +85,34 @@ const midnight=(()=>{
     if(holiday!==festive)window.dispatchEvent(new CustomEvent('apple:year',{detail:festive}))
    }
    draw(phase)
-   render({year,elapsed,show,t,preview:!!preview,active})
+   render({year,elapsed,show,t,active})
    active=show
    if(!document.hidden)timer=setTimeout(tick,show||manual?65:250)
   }
   function stop(){
    if(!active)return
-   if(!preview)suppressed=clock().year
-   preview=0;tick()
-  }
-  function toggle(){
-   if(active)return stop()
-   const {elapsed}=clock()
-   if(elapsed>=-10000&&elapsed<14800){suppressed=0}
-   else{preview=Date.now()+10000;played=false}
+   suppressed=clock().year
    tick()
   }
+
+
+
   function visible(){
-   if(document.hidden){manual=0;stop();preview=0}
+   if(document.hidden){manual=0;stop()}
    else {const {elapsed,year}=clock();if(elapsed>=0&&elapsed<14800)suppressed=year}
    tick()
   }
   document.addEventListener('visibilitychange',visible)
   dispose=()=>{if(room&&holiday)window.dispatchEvent(new CustomEvent('apple:year',{detail:false}));closed=true;clearTimeout(timer);document.removeEventListener('visibilitychange',visible)}
   tick()
-  return {toggle,stop,burst(){if(!active){manual=Date.now();played=false;tick()}}}
+  return {stop,burst(){if(!active){manual=Date.now();played=false;tick()}}}
  }
  function special(stage){
   stage.innerHTML=`<div class="sparks" aria-hidden="true"><i class="meteor"></i></div>
   <div class="roofTime"><div class="yearLine"></div><div class="digits" role="timer"></div><div class="welcome" hidden>新年快乐！</div></div>
-  <div class="roofMenu"><button data-boom><b>✦</b>放一束烟花</button><button data-playroof><b>▷</b>看她们玩</button><button data-year><b>◷</b><span>一起跨年</span></button><button data-wish><b>✉</b><span>写下愿望</span></button></div>
+  <div class="roofMenu"><button data-boom><b>✦</b>放一束烟花</button><button data-playroof><b>▷</b>看她们玩</button><button data-year><b>◷</b><span>聊聊明年</span></button><button data-wish><b>✉</b><span>写下愿望</span></button></div>
   <div class="turnYear" hidden><strong></strong><span></span></div>
-  <div class="practice" hidden><button data-jump>跳到最后十秒 ›</button><button data-stop>结束预演</button></div>
+  <div class="replayControls" hidden><button data-stop>结束回放</button></div>
   <dialog class="letter"><header>✉　寄给明年<button aria-label="关闭愿望">×</button></header><textarea rows="4" maxlength="120" aria-label="给明年的愿望" placeholder="明年的这个时候……"></textarea><div><span>只保存在本机浏览器</span><output></output></div><footer><button data-delete>删除</button><button data-send>寄给明年 ›</button></footer></dialog>
   <div class="yearPair"><button aria-label="和 Lumi 说话"><img src="home-faces/期待.webp" alt="Lumi"></button><button aria-label="和 Kestrel 说话"><img src="home-k/08.webp" alt="Kestrel"></button><i aria-hidden="true" class="miniPad"></i></div>
   <small class="roofSpeech" aria-live="polite"></small><div class="skyInk" aria-hidden="true"></div>`
@@ -188,7 +184,7 @@ const midnight=(()=>{
    if(flights.length)raf=setTimeout(draw,85)
   }
   const birds='平常 放空 思考 疑惑 惊讶 认真 害羞 浅笑 困倦 =v= 盯 好可爱 宕机 委屈 红隼落头顶 打哈欠'.split(' ')
-  let reply,rest,chat=0
+  let reply,rest,chat=[0,0]
   function quiet(){
    clearTimeout(reply);clearTimeout(rest);chatter.stop(stage);label.textContent=''
    flights=[];clearTimeout(raf);ink.replaceChildren();stage.classList.remove('illuminated')
@@ -214,7 +210,7 @@ const midnight=(()=>{
   }
   pair.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
    const lines=i?[['我在数楼下的灯。','刚才亮起来的那盏，是我们家吗？'],['风速，零。','那你的呆毛怎么还在动呀？']]:[['你看，雪落在那条线上了。','嗯。给你留了一小段。'],['在这里说晚安，楼下听得见吗？','发给整座城就听得见了。']]
-   exchange(i,...lines[chat++%2])
+   exchange(i,...lines[chat[i]++%lines.length])
   })
   fire.dataset.ownSound='true'
   function burst(kind,x,y,j=0){
@@ -246,7 +242,7 @@ const midnight=(()=>{
   stage.append(archive)
   archive.querySelector('header button').onclick=()=>archive.close()
   const letter=q('.letter'),paper=q('textarea'),write=q('[data-wish]'),del=q('[data-delete]'),send=q('[data-send]')
-  const practice=q('.practice'),jump=q('[data-jump]'),stop=q('[data-stop]'),card=q('.turnYear')
+  const replayControls=q('.replayControls'),stop=q('[data-stop]'),card=q('.turnYear')
   function read(){write.lastChild.textContent=wish()?'我的愿望':'写下愿望'}
   read()
   paper.oninput=()=>{
@@ -305,14 +301,15 @@ const midnight=(()=>{
    [49,0,'闭眼满足','苹果。','疑惑'],[52,1,'疑惑','现在就睡？','温柔浅笑'],[55,0,'温柔浅笑','不是啦，是说给他听的。','浅笑']
   ]
   const shells=[[-36,0,84,30],[-22,1,18,26],[.4,4,50,28],[2.7,1,23,23],[3.6,3,76,27],[5.2,2,45,18],[6.4,0,15,39],[7.4,1,84,34],[9,3,46,23],[12,0,16,23],[18,1,80,25],[25,2,21,31],[36,3,54,24],[43,4,50,20]]
-  let replay=false,seenZero=false,full=true,missed=false,zero=null,timer,held=false,skip=false,prev=-Infinity,lastSecond,priorText='',pausedAt=null,closed=false
+  let seenZero=false,zero=null,timer,held=false,skip=false,prev=-Infinity,lastSecond,priorText='',pausedAt=null,closed=false
   const epoch=new Date(2027,0,1).getTime()
   function finish(){
    pausedAt=null;scoreYear(null);pauseScore(false)
-   if(held){chatter.stop(q('.booth dialog')||stage);quiet();reset();games.restore();held=false}
+   if(held){chatter.stop(q('.booth dialog')||stage);games.restore();held=false}
+   if(!stage.classList.contains('playing')){quiet();reset()}
    if(midnight.glow){midnight.glow=false;paint()}
    stage.classList.remove('finale','dimming','illuminated')
-   card.hidden=practice.hidden=true
+   card.hidden=replayControls.hidden=true
    pair.inert=stage.classList.contains('playing')
    prev=-Infinity;lastSecond=null
   }
@@ -320,7 +317,7 @@ const midnight=(()=>{
    clearTimeout(timer)
    if(closed||!stage.isConnected||document.hidden)return
    const now=Date.now(),live=(now-epoch)/1000
-   if(live>=-60&&live<60&&zero&&!missed){finish();zero=null;replay=false;priorText=''}
+
    const blocked=!!document.querySelector('dialog:modal')
    if(zero&&blocked){
     if(pausedAt===null){pausedAt=now;pauseScore(true);chatter.stop(q('.booth[inert] dialog[open]')||stage)}
@@ -332,11 +329,13 @@ const midnight=(()=>{
    }
    let t=zero?(now-zero)/1000:live
    if(zero&&t>=60){
-    if(replay&&full&&held)remember(false)
-    finish();zero=null;replay=false;t=live
+    if(held)remember(false)
+    finish();zero=null;t=live
    }
-   if(live>=60)missed=false
-   const show=t>=-60&&t<60&&!skip
+
+   const inEvent=live>=-60&&live<60
+   const show=!!zero||inEvent&&!skip
+   if(show&&prev===-Infinity&&!stage.classList.contains('playing')&&!blocked){quiet();reset()}
    const n=Math.ceil(-t),playing=stage.classList.contains('playing')
    const changed=n!==lastSecond
    if(blocked&&show&&!zero){
@@ -352,19 +351,19 @@ const midnight=(()=>{
    pauseScore(false)
    if(changed){
     lastSecond=n
-    title.textContent=zero?(replay?'回放':'预演')+' · 去年，明年':t<0?'✦  距离 2027 年  ✦':'✦  2027  ✦'
+    title.textContent=zero?'回放'+' · 去年，明年':t<0?'✦  距离 2027 年  ✦':'✦  2027  ✦'
     digits.hidden=t>=0;welcome.hidden=t<0
     const s=Math.max(0,n)
     ;[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((v,i)=>fields[i].textContent=String(v).padStart(2,'0'))
-    stop.textContent=replay?'结束回放':'结束预演'
-    yearBtn.querySelector('span').textContent=zero?stop.textContent:show?'正在跨年':t<0?'跨年预演':'往期特别篇'
-    yearBtn.disabled=show&&!zero
+
+    yearBtn.querySelector('span').textContent=zero?stop.textContent:inEvent?'正在跨年':t<0?'聊聊明年':'往期特别篇'
+    yearBtn.disabled=inEvent&&!zero
    }
-   practice.hidden=!zero;jump.hidden=t>=-10||replay
+   replayControls.hidden=!zero
    if(show){
     if(t>=-10&&!held){
      if(!games.suspend()){
-      missed=skip=true;finish();zero=null
+      skip=true;finish();zero=null
       if(playing){const msg=document.createElement('span');msg.className='yearHint';msg.textContent='✦ 新年快乐 · 结束后可重温跨年';stage.append(msg);setTimeout(()=>msg.remove(),4800)}
       tick();return
      }
@@ -403,21 +402,59 @@ const midnight=(()=>{
   }
   function end(){
    if(!zero)return
-   zero=null;replay=false;finish();if(!stage.classList.contains('playing')){quiet();reset()}tick()
+   zero=null;finish();tick()
    if(!stage.classList.contains('playing'))yearBtn.focus({preventScroll:true})
+  }
+  // The first number marks the first speaker. No custom clock for live chat.
+  const talks=[
+   [0,'明年的第一句话，你想好了吗？','还没。','那一起说新年快乐吧？','……可以。以上。'],
+   [1,'为什么要庆祝时间流逝？','大概是因为，有些人还在身边吧。','那确实值得庆祝。'],
+   [0,'新的一年有什么目标吗？','写作榜第一。','诶？！','以上。'],
+   [0,'明年，我们三个还能在这里见面吗？','取决于一个人。','谁呀？','正在看屏幕的那个。'],
+   [0,'今年最后一个苹果，要留给谁呢？','分成三份。','好呀。'],
+   [1,'guest，留一个字给明年。','我选「见」。你呢？','「再」。','那我俩得换个顺序读。'],
+   [0,'明年第一场雪，你记得叫我。','如果这场雪一直下呢？','那就陪我看到明年吧。'],
+   [1,'我给明年留了一个空文件。','叫什么名字呀？','《和你们去过的地方》。','第一页就写天台吧。'],
+   [0,'想把这一年的聊天记录打个包。','压缩率应该很高。','为什么？','你说了好多次「明天见」。'],
+   [1,'明年还下井字棋吗？','好呀，这次我先手。','已记录。明年第一步，防守。'],
+   [0,'guest，明年也坐这里好吗？','中间的位置留着了。','那我们往两边挪一点点。'],
+   [1,'今年有一件事没做完。','什么呀？','等你说晚安。','苹果。'],
+   [0,'明天再见，就要说「去年见过」啦。','相隔不到一天。','听起来却好久。','所以，明天早点来。'],
+   [1,'还有不到一小时。','你怎么一直在看时间？','怕你聊着聊着，错过第一秒。']
+  ]
+  const used=new Set()
+  let lastTalk
+  function chatYear(left){
+   const pool=talks.slice(0,left<=3600000?14:left<=86400000?13:12)
+   if(pool.every(t=>used.has(t)))used.clear()
+   const fresh=pool.filter(t=>!used.has(t)&&t!==lastTalk)
+   const pick=fresh[Math.floor(Math.random()*fresh.length)]
+   used.add(pick);lastTalk=pick
+   const [first,...lines]=pick
+   clearTimeout(reply);clearTimeout(rest)
+   function next(i){
+    if(closed||document.hidden||Date.now()>=epoch-60000||!stage.isConnected)return
+    const k=(first+i)%2
+    say(k?'Kestrel':'Lumi',k?'浅笑':'温柔浅笑',lines[i],k?'期待':'浅笑',true)
+    if(i+1<lines.length)reply=setTimeout(()=>next(i+1),3200)
+    else rest=setTimeout(reset,4500)
+   }
+   next(0)
   }
   yearBtn.onclick=()=>{
    if(zero)return end()
-   if(Date.now()>=epoch){archive.showModal();return}
-   start(false)
+   const left=epoch-Date.now()
+   if(left>60000)return chatYear(left)
+   if(left<=-60000){quiet();reset();archive.showModal()}
+
   }
-  archive.querySelector('.episode').onclick=()=>{archive.close();start(true)}
-  function start(past){
-   replay=past;full=true
+  archive.querySelector('.episode').onclick=()=>{archive.close();if(Date.now()>=epoch+60000)startReplay()}
+  function startReplay(){
+   pausedAt=null
    quiet();reset();skip=false;lastSecond=null;priorText='';prev=-Infinity
    zero=Date.now()+60000;tick()
   }
-  jump.onclick=()=>{full=false;zero=Date.now()+10000;tick();stop.focus({preventScroll:true})}
+
   stop.onclick=end
   function visible(){
    if(document.hidden){
