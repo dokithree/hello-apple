@@ -165,3 +165,41 @@ nav pre{font:12px/11px Fusion,monospace}
 #studio #visitor{position:absolute;left:50%;width:28%;height:90%;bottom:0;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
 #tty #studio .guestCup{bottom:0;right:26%;z-index:4;--cell:min(2.9cqw,4cqh);--ink:#ff9685;text-shadow:1px 1px #190807}
 #tty #studio .guestCup[hidden]{display:none}
+#tty #studio :is(#portrait,#visitor){cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+/* Small controls follow the original character artwork. */
+#tty #studio button.roomKey{position:absolute;z-index:9;display:block;background:transparent;border:0;box-shadow:none;border-radius:0;margin:0;padding:0;min-width:0;min-height:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:#e5c184;font:14px/1 Fusion,monospace}
+#tty #studio .roomKey[hidden],#tty #studio .thirdMug[hidden]{display:none}
+#tty #studio button.roomKey:focus-visible{outline:1px dashed #b5dc87;outline-offset:-2px}
+#tty #studio button.roomKey:is(:hover,:active,:focus){background:transparent;box-shadow:none}
+#tty #studio button.roomKey:focus:not(:focus-visible){outline:none}
+.lampKey{right:11%;width:13%;bottom:0;height:min(26cqw,35cqh)}
+.cupKey{right:0;width:11%;bottom:0;height:min(15cqw,20cqh)}
+.redKey{right:24%;width:12%;bottom:0;height:min(15cqw,20cqh)}
+.ringKey{right:36%;width:12%;bottom:0;height:min(15cqw,20cqh)}
+#tty #studio .thirdMug{z-index:5;bottom:0;right:38%;--cell:min(2.9cqw,4cqh);--ink:#f8d68c;pointer-events:none}
+#studio.cooled .vapour{visibility:hidden}
+.timeKey{right:3%;width:24%;height:15%;top:1%}
+.skyKey{left:4%;width:23%;top:19%;height:23%}
+.potKey{left:4%;width:23%;top:42%;height:16%}
+.monitorKey{left:1%;width:24%;bottom:0;height:min(18cqw,27cqh)}
+.shelfKeys{pointer-events:none;z-index:9}
+.shelfKeys button{pointer-events:auto;width:50%;height:33.33%}
+#tty #studio .shelfKeys :is(.rightTop,.rightLow){right:0}
+#tty #studio .shelfKeys :is(.leftLow,.leftMid){left:0}
+.bookKey{right:13%;top:20%;width:10%;height:12%}
+.photoKey{right:3%;top:32%;width:10%;height:12%}
+#tty #studio button.greenKey{left:39%;width:22%;top:42%;height:22%;color:#b2fc87;font-size:min(7cqw,11cqh)}
+#tty #studio[data-duo] button.greenKey{left:26%}
+#studio[data-dark] #portrait{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+#desk:has(#studio[data-dark])::after{content:none}
+#studio[data-dark] #visitor{filter:brightness(.56)}
+@media(prefers-reduced-motion:no-preference){
+ #studio #portrait{transition:opacity .4s}
+ #studio[data-lamp=off]:not([data-dark]) #portrait{opacity:0;transition:opacity .65s 1.7s}
+ #studio .greenKey{animation:blinkTime 1.5s steps(1) infinite}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .potKey{height:20%}
+ .bookKey{top:21%;height:14%}
+ .photoKey{top:35%;height:14%}
+}

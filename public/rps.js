@@ -129,7 +129,7 @@ const rps=(()=>{
   }
   function reset(i){
    if(k.stale())k=mind()
-   clearTimeout(timer);rival=i;log.length=0;user=opp=0;over=busy=false
+   stopRace?.();predicted=-1;dlg.querySelectorAll('.arrowB').forEach(b=>b.remove());clearTimeout(timer);rival=i;log.length=0;user=opp=0;over=busy=false
    all('.rivals button').forEach((b,j)=>{b.disabled=false;b.setAttribute('aria-pressed',i===j)})
    q('.rows').textContent='平局不计分，双方同时亮拳。'
    q('.inspect').disabled=true;q('.again').hidden=true;q('.choices').hidden=false
@@ -156,9 +156,10 @@ const rps=(()=>{
    speak('记忆已清除，这场从头开始。')
    return true
   }
+  let predicted=-1,stopRace
   function play(a){
    if(over||busy||!q('.thought').hidden||cleared())return
-   busy=true;chatter.stop(dlg);gameFx.hit('ready')
+   stopRace?.();busy=true;chatter.stop(dlg);gameFx.hit('ready')
    all('.rivals button').forEach(b=>b.disabled=true)
    const r=lock,result=(a-r.hand+3)%3
    q('.moves').textContent='石头 · 剪刀 · 布！'
@@ -189,6 +190,10 @@ const rps=(()=>{
      return
     }
     speak(rival?(conf>60?'我需要重新评估你的策略。':db>60?'你在故意误导我。':['平局。继续。','这次是我低估你了。','预测命中。'][result]):['咦，想到一起去了！','你是不是故意让我记住的呀？','我好像找到规律了！'][result])
+    if(predicted>=0){speak(a!==predicted?(rival?'样本已被污染。以上。':'哈哈，猜错啦！'):(rival?'预测正确。以上。':'还真被她猜到了！'));predicted=-1}
+    else if(i>=2&&log[i-1].a===a&&log[i-2].a===a&&log[i-3]?.a!==a){
+     predicted=a;stopRace=living.race(dlg,a);q('.voice').textContent='Lumi　他是不是又要出'+hands[a]+'了？'
+    }
     timer=setTimeout(()=>{prepare();busy=false},490)
    },210)
   }

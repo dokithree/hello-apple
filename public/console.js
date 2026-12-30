@@ -21,7 +21,7 @@ const cabinet=(()=>{
   const out=dlg.querySelector('output'),text=out.dataset.line||''
   let line=text
   if(seat===1&&text.startsWith('Kestrel'))line='Lumi · '+text.slice(10).replace(/以上。$/,'').replace('此路不通。','哎呀，撞上了……').replace('第一格安全。','第一格放心点吧~').replace('记录在案。','我记住啦！')
-  if(seat===2&&text.startsWith('Lumi'))line='Kestrel · '+text.slice(7).replace('啊，差一点……','触雷了。').replace('哇！真的合出来了！','目标达成。').replace('看到那颗白苹果了吗？','目标在右侧。').replace('这里已经安全啦。','首轮排查完成。').replace('好厉害！','任务完成。').replace('再来一局吧！','已重置。').replace(/已经有 (\d+) 了呀……/,'已合成 $1。')+'以上。'
+  if(seat===2&&text.startsWith('Lumi'))line='Kestrel · '+text.slice(7).replace('啊，差一点……','触雷了。').replace('哇！真的合出来了！','目标达成。以上。').replace('看到那颗白苹果了吗？','目标在右侧。').replace('这里已经安全啦。','首轮排查完成。以上。').replace('好厉害！','任务完成。').replace('再来一局吧！','已重置。').replace(/已经有 (\d+) 了呀……/,'已合成 $1。')
   const crew=crews.get(dlg)
   if(crew){
    crew.cast.clear()
@@ -144,7 +144,7 @@ const cabinet=(()=>{
    if(!preferences.motion.matches)loop=setInterval(frame,[950,170,530,520,90,620,710,590,320][i])
   }
   function launch(){
-   games[selected][3]()
+   games[selected][3]();postOffice.game(games[selected][0])
    document.querySelector('#merge,#fists,#cacheBox,#lifeLab').addEventListener('close',()=>{if(box.isConnected)choose(selected)},{once:true})
   }
   q('.tvWatch').onclick=()=>arcDay.launch(selected)

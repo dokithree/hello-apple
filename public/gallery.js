@@ -193,15 +193,79 @@ function readAlbum(items,index,name,loop,onChange){
   pin.onclick=()=>{toggleStar(items[index]);paintStar(pin,items[index],true);onChange?.(items[index])}
   swap.onclick=()=>{still=!still;draw(0)}
  }
+ const replyBar=document.createElement('aside')
+ replyBar.className='afterClass';replyBar.hidden=true
+ const asideButton=document.createElement('button')
+ replyBar.append(asideButton);body.after(replyBar)
+ const jokes=[
+  ['这段对话也发出来了？','已经翻到最后啦。','……申请撤回。以上。'],
+  ['这一页我没看懂。','你把自己代进去试试？','看懂了。拒绝代入。以上。'],
+  ['可以把我画进去吗？','你刚才不是在旁边看吗？','所以我知道哪里该打码。'],
+  ['这次总该结束了吧。','下面还有附言。','我就知道。'],
+  ['我对本期漫画的真实性提出异议。','哪一部分？','……选材。以上。'],
+  ['我申请删除那条动态。','可是有人截屏了。','申请删除那个人的截屏。以上。'],
+  ['这次可以不叫家长吗？','晚了。我找到名单了。','……请把夹页也收好。']
+ ]
+ const joke=jokes[chapters.findIndex(c=>c.pages===items)]
+ let turn=0
+ function comment(){
+  const left=turn===1
+  const icon=new Image()
+  icon.alt='';icon.src=left?'home-faces/憋笑.webp':turn===0?'home-k/06.webp':'home-k/02.webp'
+  const name=left?'Lumi':'Kestrel'
+  asideButton.replaceChildren(icon,name+'　'+joke[turn]+(turn<2?'  ›':'  ×'))
+  asideButton.dataset.actor=name
+ }
+ function showComment(on){
+  replyBar.hidden=!on
+  d.classList.toggle('withComment',on)
+  if(on)comment()
+ }
+ asideButton.onclick=()=>{
+  if(++turn===3){showComment(false);prev.focus();return}
+  comment()
+ }
  function magnify(on){
+  showComment(!!joke&&!loop&&!on&&!readingSlip&&index===items.length-1&&turn<3)
   body.classList.toggle('enlarged',on)
   zoom.textContent=on?'整页':'放大'
   body.scrollTop=0;body.scrollLeft=on?(body.scrollWidth-body.clientWidth)/2:0
  }
  zoom.onclick=()=>magnify(!body.classList.contains('enlarged'))
  let closing=false,startX,startY
+ const slip=document.createElement('button')
+ slip.className='slipTab';slip.textContent='夹页 ›';slip.setAttribute('aria-label','翻开夹页 · 两份检讨')
+ back.before(slip)
+ let readingSlip=false
+ function foldSlip(){
+  readingSlip=false;draw(0);slip.focus()
+ }
+ slip.onclick=()=>{
+  if(readingSlip)return foldSlip()
+  readingSlip=true;magnify(false);zoom.hidden=true;next.disabled=prev.disabled=true
+  slip.textContent='‹ 漫画';slip.setAttribute('aria-label','收好夹页，回到漫画')
+  const paper=document.createElement('section')
+  paper.className='schoolNote'
+  paper.innerHTML='<header>值日记录　／　附页</header><h3>检讨书</h3><p>我不该把值日的事睡过去。下次就算再困，我也会先擦完黑板，再趴下。</p><aside>—— Lumi</aside><hr><p>同上。<br>以上。</p><aside>—— Kestrel</aside><button>翻看背面的红字 ›</button>'
+  const ink=paper.querySelector('button')
+  ink.onclick=()=>{ink.textContent='两份都重写。　—— 沐雪校长';ink.disabled=true}
+  const draft=document.createElement('details')
+  draft.className='inkDraft'
+  draft.innerHTML='<summary>纸缝里还有两份初稿</summary><p>Lumi　黑板像夜空，粉笔灰落下来，我梦见下雪了。</p><p>Kestrel　07:42:03　叫醒同桌。<br>07:42:08　同桌再次入睡。</p><div class="inkPair" aria-hidden="true"><i></i><i></i></div><button aria-pressed="false">对光看 ›</button><output aria-live="polite"></output>'
+  const light=draft.querySelector('button')
+  draft.ontoggle=()=>{if(draft.open&&draft.isConnected){rustle();paper.scrollTop=paper.scrollHeight}}
+  light.onclick=()=>{
+   const on=draft.classList.toggle('together')
+   light.setAttribute('aria-pressed',String(on))
+   light.textContent=on?'‹ 分开看':'对光看 ›'
+   draft.querySelector('output').textContent=on?'两张纸的墨点完全重合。\n「既然能一起打草稿，下周一起值日。」\n—— 沐雪校长':''
+   rustle();paper.scrollTop=paper.scrollHeight
+  }
+  paper.append(draft);showComment(false)
+  body.replaceChildren(paper)
+ }
  function draw(step){
-   if(closing)return
+   if(closing||readingSlip)return
    const n=items.length
    if(!loop&&(index+step<0||index+step>=n))return
    index=(index+step+n)%n
@@ -216,6 +280,8 @@ function readAlbum(items,index,name,loop,onChange){
     name=w.actor
    }
    d.querySelector('span').textContent=(title?name+' · '+title:name)+'　'+(index+1)+'/'+n
+   slip.hidden=loop||!items[0]?.src?.startsWith('comics/mj/03/')||index!==n-1
+   slip.textContent='夹页 ›';slip.setAttribute('aria-label','翻开夹页 · 两份检讨')
    body.replaceChildren()
    save.hidden=!loop;zoom.hidden=!src;magnify(false)
    if(src){
@@ -228,7 +294,7 @@ function readAlbum(items,index,name,loop,onChange){
    if(!loop){prev.textContent='‹ 上一页';next.textContent='下一页 ›'}
  }
  document.body.append(d);draw(0);d.showModal()
- let opening=sweep(d,false,()=>{opening=null})
+ let opening;opening=sweep(d,false,()=>{opening=null})
  function close(){
    if(closing)return
    closing=true
@@ -236,7 +302,7 @@ function readAlbum(items,index,name,loop,onChange){
    if(opening)opening.reverse(finish);else sweep(d,true,finish)
  }
  back.onclick=close;prev.onclick=()=>draw(-1);next.onclick=()=>draw(1)
- d.oncancel=e=>{e.preventDefault();close()}
+ d.oncancel=e=>{e.preventDefault();readingSlip?foldSlip():close()}
  d.onkeydown=e=>{e.stopPropagation();if(e.key==='ArrowLeft')draw(-1);if(e.key==='ArrowRight')draw(1)}
  body.ontouchstart=e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY}
  body.ontouchend=e=>{

@@ -8,6 +8,7 @@ const keepsakes=[
  ['glider','五颗星的滑翔机','在生命游戏中，让一架滑翔机飞到第 16 代。','#9ff1c2',['  *','    *','* * *'],['温柔浅笑','我把那五颗星放在架子上了。它们会不会飞走呀？','浅笑','放心，架子上的时间是暂停的。']],
  ['pane','四格小窗','在小小实验室看完两架飞船相遇，留下四格稳定的光。','#ffd88c',['** **','** **','     ','** **','** **'],['期待','我们的小窗亮了。','浅笑','给你留着。']],
  ...arcGifts.extra,
+ ['firstDay','第一天','拆开新年联名信 · cat ~/mail/2027','#ffc99e',['+-----+','|01.01|','+-----+'],['温柔浅笑','背面也写了字哦。','浅笑','留给明天看。以上。']],
  ['yearSecond','两年的一秒','在天台见证零点，或完整看完往期跨年。','#ffdb91',['+-----+','|23:59|','+-----+'],['期待','这个可以一直留着吗？','浅笑','已经保存了。']]
 ]
 const memories=new Map(keepsakes.map(row=>[row[0],row]))
@@ -49,6 +50,42 @@ function workshop(root,works){
   select.selectedIndex=i?7:4
   field.querySelector('input').setAttribute('aria-label',(i?'Kestrel':'Lumi')+' 配字')
  })
+ const film=document.createElement('div');film.className='modes filmStrip'
+ save.before(film)
+ const frames=[
+  ['快门前','疑惑','盯','定时器怎么还没响？','你按的是录像。'],
+  ['咔嚓','开怀笑','惊讶','那就现在！','等一下——'],
+  ['快门后','憋笑','浅笑','这张要删掉吗？','发给我。原图。以上。']
+ ]
+ const windows=[];windows.push(['窗左','认真思考','浅笑','我画了窗外的雪。','那你自己呢？'],['窗右','温柔浅笑','认真','你怎么只画了我？','雪在你那张里。'])
+ let draft=null,windowSide=0
+ function applyFrame(values){
+  fields.forEach((f,j)=>{
+   f.querySelector('select').selectedIndex=values[j]
+   f.querySelector('input').value=values[j+2]
+  })
+  ;[duo,lumi,kestrel][values[4]].click()
+ }
+ function frameButton(title,fn){
+  const b=document.createElement('button');b.textContent=title;b.onclick=fn;film.append(b);return b
+ }
+ function addFrame([title,l,k,a,b]){frameButton(title,()=>{
+  living.fx(title==='咔嚓'?4:3);if(!draft)draft=[...fields.map(f=>f.querySelector('select').selectedIndex),...fields.map(f=>f.querySelector('input').value),mode]
+  restore.hidden=false
+  windowSide=title==='窗左'?1:title==='窗右'?2:title==='同一扇窗'?3:0
+  applyFrame([l,k].map((v,j)=>Array.from(fields[j].querySelector('select').options).findIndex(o=>o.text===v)).concat(a,b,0))
+ })}
+ frames.forEach(addFrame)
+ living.gallery(film)
+ const streetB=frameButton('沿窗景回到街上',()=>living.street(canvas));streetB.hidden=true
+ let unlocked=0
+ box.refreshFilm=()=>{
+  if(!unlocked&&souvenirStore.negative){windows.forEach(addFrame);unlocked=1}
+  if(unlocked===1&&souvenirStore.repaired){addFrame(['同一扇窗','温柔浅笑','浅笑','原来是同一扇窗呀。','只是坐的位置不一样。']);unlocked=2}
+ }
+ box.refreshFilm()
+ const restore=frameButton('还原草稿',()=>{windowSide=0;applyFrame(draft);draft=null;restore.hidden=true})
+ restore.hidden=true
  function load(src){
   if(!cache.has(src)){
    const img=new Image();img.src=src
@@ -66,6 +103,21 @@ function workshop(root,works){
    canvas.width=480*shown.length
    ctx.fillStyle=light?'#fffaf2':'#101c2b';ctx.fillRect(0,0,canvas.width,580)
    ctx.imageSmoothingEnabled=false
+   if(windowSide&&!mode){
+    const left=windowSide===1
+    const joined=windowSide===3
+    ctx.fillStyle=left||joined?'#243853':'#53394b';ctx.fillRect(22,112,916,456)
+    if(joined){ctx.fillStyle='#53394b';ctx.fillRect(480,112,458,456)}
+    for(let i=0;i<38;i++){
+     const y=357-(i*73%115),x=24+i*24
+     ctx.fillStyle='#161e32';ctx.fillRect(x,y,24,568-y)
+     ctx.fillStyle=i%3?'#f8d990':'#92cfdd';ctx.fillRect(x+6,y+15,6,8)
+    }
+    ctx.fillStyle=left?'#cceafa':'#ffda98'
+    for(let i=0;i<70;i++)ctx.fillRect(32+i*173%895,121+i*43%310,4,4)
+    ctx.fillStyle='#111729';ctx.fillRect(joined?474:left?700:246,112,12,456)
+    ctx.fillRect(22,552,916,16)
+   }
    shown.forEach((f,i)=>{
     const x=i*480,img=imgs[i],scale=Math.min(456/img.naturalWidth,456/img.naturalHeight)
     const w=Math.round(img.naturalWidth*scale),h=Math.round(img.naturalHeight*scale)
@@ -76,7 +128,8 @@ function workshop(root,works){
     ctx.fillText(chars.slice(0,mid).join(''),x+240,mid===chars.length?74:52,440)
     ctx.fillText(chars.slice(mid).join(''),x+240,94,440)
    })
-   save.disabled=false
+   if(!mode&&box.open&&windowSide&&windowSide<3)souvenirStore.seeWindow(windowSide)
+   streetB.hidden=!windowSide||!!mode;save.disabled=false
    if(!mode&&box.open)discover('frame')
   }catch{if(n===revision)status.textContent='图片加载失败，请换一张。'}
  }

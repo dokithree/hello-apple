@@ -11,7 +11,7 @@ const arcMemory=(()=>{
   if(prev?.last)return pair('你上一局也说是最后一局。','定义更新。',['憋笑','13'],['那这次呢？','先别关游戏机。'])
   if(streak===3&&winner<0){
    const line=pair('我连赢三局啦。还来吗？','这是最后一局。',['期待','11'])
-   line.onLine=i=>{if(i===1)current.last=true}
+   line.lastChance=true;line.onLine=i=>{if(i===1)current.last=true}
    return line
   }
   if(streak===3&&winner>0)return pair('三局了！你偷偷练过？','嗯。陪你玩的那几局。',['疑惑','08'])

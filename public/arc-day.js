@@ -50,6 +50,7 @@ const arcDay=(()=>{
   else openTrial(id,session)
  }
  function watch(d,id,talk,again,session,changed=()=>{}){
+  d.roofTalking=()=>talk.busy
   const b=d.querySelector('[data-chain]')
   let timer,finished=false,blocked=false,activeSince=null,quietAt=0,closed=false
   function label(t){
@@ -70,7 +71,7 @@ const arcDay=(()=>{
    clearTimeout(timer)
    timer=setTimeout(()=>{
     if(closed||!d.open||document.hidden||blocked||!finished)return
-    if(talk.busy)return later(600,fn)
+    if(d.playingScene||talk.busy)return later(600,fn)
     fn()
    },ms)
   }

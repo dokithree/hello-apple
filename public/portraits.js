@@ -96,5 +96,13 @@ const portraits=(()=>{
    }else job.onShow?.()
   })
  }
- return {swap,cancel,lumi,bird}
+ let warmed=false
+ function warmPets(){
+  if(warmed||navigator.connection?.saveData)return
+  warmed=true
+  const load=()=>['home-faces/被摸头.webp','home-k/07.webp','home-k/12.webp'].forEach(src=>preload(src,'low'))
+  if(window.requestIdleCallback)window.requestIdleCallback(load)
+  else setTimeout(load,800)
+ }
+ return {swap,cancel,lumi,bird,warmPets}
 })()

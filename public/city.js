@@ -5,8 +5,22 @@ let pen=logo.getContext('2d')
 Array.from('Hello, Apple!').forEach((ch,i)=>{pen.fillStyle=i<6?'#fff1d4':'#ff806e';glyphs[ch].forEach((v,y)=>{for(let b=0;b<5;b++)if(v&(16>>b))pen.fillRect(i*6+b,y,1,1)})})
 let seed,rand=()=> (seed=seed*16807%2147483647)/2147483647,lights=[]
 const daylightCity=document.createElement('canvas')
+const winterSun=new Image()
+winterSun.onload=()=>winter.sync()
+winterSun.src='desk-pixels/sun.png?v=100'
+const walls=['到了吗\n到了\n给你留了饭\n好','在吗\n在\n没事，就叫叫你','正在连接……\n连接成功\n你还在呀']
+const wallButtons=walls.map((words,i)=>{
+ const b=document.createElement('button'),paper=document.createElement('span')
+ b.className='storyWall '+['edgeLeft','','edgeRight'][i];b.setAttribute('aria-label','读第 '+(i+1)+' 栋楼的墙');b.setAttribute('aria-expanded','false')
+ paper.textContent=words;b.append(paper)
+ b.onclick=()=>{const open=!b.classList.contains('open');closeWalls();if(open){b.classList.add('open');b.setAttribute('aria-expanded','true')}}
+ page.before(b);return b
+})
+function closeWalls(){for(const b of wallButtons){b.classList.remove('open');b.setAttribute('aria-expanded','false')}}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.storyWall'))closeWalls()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeWalls()})
 function paint(){
-const roofs=[],dark=[]
+const unlit=[],roofs=[],front129=[],dark=[],dim=preferences.motion.matches?0:festival.dim()
 let w=sky.clientWidth,h=sky.clientHeight,m=w<650,u=m?5:7,v=u*1.55,N=Math.ceil(w/u),R=h/v
 sky.width=w*2;sky.height=h*2;ctx.scale(2,2);ctx.font=''+(u*2)+'px Fusion,monospace';ctx.textBaseline='top';seed=85;lights=[]
 function put(x,y,s,color){ctx.fillStyle=color;ctx.fillText(s,x*u,y*v)}
@@ -42,6 +56,7 @@ for(let x=-2;x<N;){
 let width=4+Math.floor(rand()*(layer*2+5)),height=Math.floor(R*(.09+rand()*.28)*(layer===2?.65:1)),edge=x>N*.65&&!m
 if(edge&&layer===1)height+=Math.floor(rand()*R*.24)
 let top=R-height,col=['#304761','#4b6680','#2e445d'][layer]
+if(layer===2)front129.push([x*u,top*v,width*u])
 roofs.push([x*u,top*v,width*u])
 ctx.fillStyle=['#122238','#0c1829','#08111d'][layer];ctx.fillRect(x*u,top*v,width*u,height*v)
 if(rand()<.48){put(x+2,top-1,'[]',col);put(x+2,top-2,'|',col);put(x+2,top-3,'·','#fa786b')}
@@ -49,8 +64,11 @@ put(x,top,'+'+'-'.repeat(width-2)+'+',col)
 for(let y=1;y<height;y++){
 put(x,top+y,'|',col);put(x+width-1,top+y,'|',col)
 for(let b=1;b<width-1;b++){let lit=rand()<.25;let color=lit?(rand()<.7?'#ffc881':'#8dd9dc'):col
+if(lit&&(winter.now.day||winter.now.light==="late")&&(x+b+y)%4<(winter.now.day?3:1))color=col
+if(lit&&dim&&Math.abs(x)%7<dim)color=col
 put(x+b,top+y,lit?'▪':rand()<.4?':':'·',layer===0?'#435a73':color)
 if(layer===2&&!lit&&y<height-3&&x+b>N*.38&&x+b<N*.63)dark.push([x+b,top+y])
+if(layer===2&&!lit&&b===2)unlit.push([(x+b)*u,(top+y)*v,"dark"])
 if(layer&&lit&&rand()<.1)lights.push([(x+b)*u,(top+y)*v,color])}}
 x+=width+Math.floor(rand()*3)}}
 let tx=Math.floor(N*(m?.68:.735)),ty=R*(m?.44:.24)
@@ -65,18 +83,82 @@ if(midnight.season()||midnight.glow){
  for(let i=0;i<dark.length;i+=midnight.glow?2:13)put(...dark[i],'▪',i%2?'#fda585':'#ffde99')
  for(let i=-3;i<=3;i++)put(tx+i,ty+7,i%2?'·':'▪',i%2?'#ffe9ad':'#ffa48d')
 }
-const win=dark[Math.floor(dark.length*.6)]||[Math.floor(N*.5),R-5]
+// Aim at the same part of the skyline across aspect ratios.
+const distanceToLetter=([x,y])=>((x+.5)/N-.53)**2+((y+.65)/R-.76)**2
+const win=dark.reduce((best,p)=>!best||distanceToLetter(p)<distanceToLetter(best)?p:best,null)||[Math.floor(N*.53),R-5]
 midnight.windowAt=[(win[0]+.5)/N,(win[1]+.65)/R]
 if(midnight.wish()){
  ctx.save();ctx.shadowColor='#ffbd59';ctx.shadowBlur=12
- ctx.fillStyle='#ffeab0';ctx.fillRect(win[0]*u,win[1]*v,u,v*.8);ctx.restore()
+ const wx=Math.round(win[0]*u),wy=Math.round(win[1]*v)
+ ctx.fillStyle='#ffeab0';ctx.fillRect(wx,wy,u,v*.8)
+ ctx.shadowBlur=0;ctx.fillStyle='#995433';ctx.fillRect(wx+Math.floor(u/2),wy,1,v*.8)
+ ctx.fillStyle='#ffcf71';ctx.fillRect(wx-1,wy+Math.ceil(v*.8),u+2,1)
+ ctx.fillStyle='#fff6d7'
+ const unit=m?1:1.5
+ ;['00100','00100','11111','00100','00100'].forEach((row,y)=>[...row].forEach((bit,x)=>{if(bit==='1')ctx.fillRect(wx+x*unit,wy+(y-7)*unit,unit,unit)}))
+ ctx.restore()
+}
+const day123=Math.floor((Date.now()-festival.epoch)/86400000)
+if(festival.phase()==='eve'||day123>=0&&day123<3){
+ for(const [x,y,b] of roofs.slice(-Math.ceil(w/(u*9))).filter(([x,y,b])=>b>=7*u&&y<h-5*v).slice(0,3-Math.max(0,day123))){
+  ctx.fillStyle='#ffda91'
+  ;[4,14,31,14,4].forEach((bits,r)=>{for(let c=0;c<5;c++)if(bits&(1<<c))ctx.fillRect(Math.round(x+b/2)+(c-2)*4,Math.round(y+v)+r*5,2,3)})
+ }
 }
 daylightCity.width=sky.width;daylightCity.height=sky.height
 daylightCity.getContext('2d').drawImage(sky,0,0)
-ctx.save();ctx.globalCompositeOperation='destination-over';ctx.drawImage(moonLayer,0,0,w,h);ctx.restore()
-citySnow.resize(w,h,roofs,lights,tx*u,ty*v,u)
+const weather=winter.now
+ctx.save();ctx.globalCompositeOperation='destination-over'
+if(!weather.day)ctx.drawImage(moonLayer,0,0,w,h)
+else if(winterSun.naturalWidth){
+ const size=9*Math.max(2,Math.round(Math.min(w,h)*.115/9))
+ ctx.imageSmoothingEnabled=false;ctx.globalAlpha=weather.rate?.53:.86
+ ctx.drawImage(winterSun,Math.round(.87*w-size/2),Math.round(h*(m?.32:.2)-size/2),size,size)
+ ctx.globalAlpha=1
 }
-paint()
+if(weather.name==='多云'||weather.rate){
+ for(let i=0;i<6;i++)put((i*.173+.025)*N,(.12+i%3*.11)*R,i%2?'───  ─':'─ ─────','#96b8d42f')
+}
+const tones=[[0,5,9,21,14,25,46],[5,12,20,42,41,54,83],[7,38,62,89,184,130,126],[10,21,53,79,80,129,158],[16,23,53,82,75,116,152],[17,48,42,78,199,114,79],[18,9,17,37,32,50,85],[23,8,15,32,23,39,68],[24,5,9,21,14,25,46]]
+const j=tones.findIndex(a=>a[0]>weather.h),a=tones[j-1],b=tones[j],f=(weather.h-a[0])/(b[0]-a[0])
+const rgb=k=>'rgb('+a.slice(k,k+3).map((v,i)=>Math.round(v+(b[k+i]-v)*f)).join(',')+')'
+const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,rgb(1));grad.addColorStop(.79,rgb(4));ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.restore()
+wallButtons.forEach((button,i)=>{
+ const goal=[.1,.41,.9][i]*w
+ const roof=front129.filter(([x,y,d])=>x>=0&&x+d<=w&&y<h-28).sort((a,b)=>Math.abs(a[0]+a[2]/2-goal)-Math.abs(b[0]+b[2]/2-goal))[0]
+ button.style.left=Math.round(roof?roof[0]+roof[2]/2:goal)+'px'
+ button.style.top=Math.round(roof?roof[1]+18:h*.83)+'px'
+ if(roof){
+ const [x,y,d]=roof
+ button.style.setProperty('--wallW',Math.max(1,d-4)+'px')
+ button.style.setProperty('--wallH',Math.max(1,h-y-3*v)+'px')
+ button.style.setProperty('--wallY',v+2+'px')
+ ctx.save();ctx.beginPath();ctx.rect(x+2,y+v,d-4,h-y-v*3);ctx.clip()
+ ctx.font='9px Fusion,monospace';ctx.fillStyle='#53728a'
+ const str=walls[i].replaceAll('\n','　')
+ for(let n=0;n<Math.floor((h-y)/10)-2;n++){
+ const offset=n*Math.max(1,Math.floor(d/10))%str.length
+ ctx.fillText(str.slice(offset)+str.slice(0,offset),x+3,y+v+n*10)
+ }
+ ctx.restore()
+ }
+})
+const perch=front129.filter(([x,y,d])=>x>=0&&x+d<=w&&y>28&&y<h-28).sort(([x,y,d],[a,b,c])=>Math.abs(x+d/2-w*.32)-Math.abs(a+c/2-w*.32))[0]
+document.documentElement.style.setProperty('--perch',perch?'block':'none')
+if(perch){
+ document.documentElement.style.setProperty('--bx',Math.round(perch[0]+perch[2]/2)+'px')
+ document.documentElement.style.setProperty('--by',Math.round(perch[1])+'px')
+}
+const signRoof=front129.filter(([x,y,d])=>x>w*.54&&x+d<w*.82&&y<h-32).sort((a,b)=>b[2]-a[2])[0]
+ const sx=signRoof?signRoof[0]+signRoof[2]/2:w*.7,sy=signRoof?signRoof[1]:h*.89
+ document.documentElement.style.setProperty('--signX',Math.round(sx)+'px')
+ document.documentElement.style.setProperty('--signY',Math.round(sy)+'px')
+ festival.position(roofs,w,h)
+citySnow.resize(w,h,roofs,lights.concat(unlit),tx*u,ty*v,u)
+}
+window.addEventListener('winterchange',()=>{paint();window.dispatchEvent(new Event('apple:citysize'))})
+winter.sync()
+festival.start()
 new ResizeObserver(()=>{
  if(!sky.clientWidth||!sky.clientHeight)return
  if(sky.width!==2*sky.clientWidth||sky.height!==2*sky.clientHeight){
@@ -117,14 +199,27 @@ function sweep(el,closing,done,duration){
  {offset:1,opacity:0,borderColor:'#38485a'}],options)]
  if(el===page)animations.push(frame.animate(keys,options))
  const a=animations[0]
+ // A throttled animation timeline must not hold the page router open.
+ let ended=false,deadline
+ function arm(){
+   if(el!==page)return
+   clearTimeout(deadline)
+   deadline=setTimeout(finish,options.duration+65)
+ }
  function finish(){
+   if(ended)return
+   ended=true
+   clearTimeout(deadline)
    a.onfinish=null
    animations.forEach(x=>x.cancel())
    frame.remove()
    done()
  }
  a.onfinish=finish
+ arm()
  return {reverse(callback){
+   if(ended)return
+   arm()
    done=callback
    animations.forEach(x=>x.reverse())
  }}
@@ -157,9 +252,10 @@ midnight.leaving()
 if(typeof stopGame==='function')stopGame()
 if(typeof leaveRoom==='function')leaveRoom()
 if(!preferences.motion.matches&&current!==i&&i===7)$('#scene').animate([{opacity:.68,transform:'scale(.975)'},{opacity:1,transform:'scale(1)'}],{duration:350,easing:'ease-out'})
-current=i;clearInterval(timer);clearInterval(anim);$('#notice').textContent='';page.replaceChildren();page.hidden=!i;citySnow.route(i);page.scrollTop=0;$('#path').textContent=i?'/'+dirs[i]:''
+closeWalls();current=i;clearInterval(timer);clearInterval(anim);$('#notice').textContent='';page.replaceChildren();page.hidden=!i;citySnow.route(i);page.scrollTop=0;$('#path').textContent=i?'/'+dirs[i]:''
 Array.from($('nav').children).forEach((el,j)=>el.classList.toggle('active',i===j))
-if(!i){midnight.afterglow();return homeEcho()}
+$('#scene .streetB')?.remove()
+if(!i){if(typeof living!=='undefined')living.home();midnight.afterglow();return homeEcho()}
 if(i===7)return enterRoom()
 add('button','[ 返回首页 ]',()=>go(0)).className='back';add('h2',names[i])
 if(i===6)cabinet.show()
@@ -172,8 +268,9 @@ if(i===5)add('div','Hello, Apple!\n《苹果》非官方专题站\n\n站长　�
 go(0)
 function clock(){$('time').textContent=new Date().toTimeString().slice(0,8)}clock();setInterval(clock,1000)
 $('form').onsubmit=e=>{e.preventDefault();let s=input.value.trim().toLowerCase().replace(/^cd +/,'').replace(/\/$/,'');input.value='';let i=dirs.indexOf(s);if(i<0)i=names.indexOf(s);if(/^0?[1-8]$/.test(s))i=Number(s)-1;if(s==='..'||s==='~')i=0
-if(s==='secret')return go(7);if(i>=0)return go(i)
-$('#notice').textContent=s==='clear'?'':s==='ls'||s==='help'||!s?'01 home · 02 comic · 03 text · 04 art · 05 newyear · 06 about · 07 game · 08 room ｜ cd .. 返回 · clear 清屏':'找不到命令，输入 help 查看目录'}
+closeWalls();if(s==='secret')return go(7);if(i>=0)return go(i)
+$('#notice').textContent=s==='clear'?'':s==='ls'||s==='help'||!s?'01 home · 02 comic · 03 text · 04 art · 05 newyear · 06 about · 07 game · 08 room ｜ cd .. 返回 · clear 清屏':'Lumi　迷路啦？试试 help。'
+if($('#notice').textContent.startsWith('Lumi')){const icon=new Image();icon.alt='';icon.src='home-faces/疑惑.webp';$('#notice').prepend(icon)}}
 document.onkeydown=e=>{if(document.querySelector("dialog[open]"))return;if(e.defaultPrevented)return;if(e.key==='Escape')go(0);else if(current===6&&e.target!==input&&/^[1-9]$/.test(e.key))gameKey(+e.key-1);else if(e.target!==input&&/^[1-8]$/.test(e.key))go(+e.key-1)}
 
 function literature(){
@@ -331,6 +428,11 @@ Kestrel 圈了 D，想了想，又在旁边画了一包辣条。
 
 「谢谢。后面那声笑也能寄给我吗？」`],
  ['试刊','那个亮着的窗口','论坛',`小时候我以为，只要关掉电脑，网上的人就都回家了。\n\n直到有天深夜，我又偷偷打开了论坛。两点十三分，有人回复了我三年前发的求助帖。\n\n「楼主还在吗？我试出来了。」`]
+,['06','我的同桌','匿名征文',`她借走了我的尺子。
+
+还回来的时候，刻度旁边多了一排小人。
+
+每个小人都在踮脚，想够到下一厘米。`]
  ]
  const nav=add('div',''),body=add('article','')
  nav.className='storyIndex'
@@ -378,6 +480,41 @@ Kestrel 圈了 D，想了想，又在旁边画了一包辣条。
    })
    watch.observe(end)
   }
+  const margin=document.createElement('details')
+  margin.className='margin120'
+  const handle=document.createElement('summary'),note=document.createElement('div')
+  margin.append(handle,note)
+  body.append(margin)
+  if(id==='06'){
+   handle.textContent='拆开匿名投稿的附言'
+   const sample=document.createElement('div'),status=document.createElement('div'),restore=document.createElement('button')
+   const rows=['我写了一句晚安。','等了一会儿。','另一扇窗也暗了。']
+   note.textContent='投稿人　匿名\n附言　已按要求匿名。以上。\n\nLumi　我知道是谁写的啦。'
+   const tab=document.createElement('small')
+   tab.textContent='临时站长值班簿  /  排版测试稿'
+   status.setAttribute('aria-live','polite')
+   sample.className='proof120'
+   for(const text of rows){const row=document.createElement('div');row.textContent=text;sample.append(row)}
+   function proof(on){
+    sample.classList.toggle('airy',on)
+    status.textContent=on?'Kestrel　已恢复。呼吸算正文。以上。\nLumi　现在可以好好说晚安了。':'Kestrel　已清理多余空行。以上。\nLumi　你把我换气的地方都删掉啦！'
+    restore.textContent=on?'‹ 对照清理稿':'↵ 把空行还给 Lumi'
+    restore.setAttribute('aria-pressed',String(on))
+   }
+   restore.onclick=()=>proof(!sample.classList.contains('airy'))
+   proof(false);margin.append(tab,sample,status,restore)
+  }else{
+   handle.textContent='Lumi 的页边话'
+   note.textContent=[
+    '刚读到那句「我在」，我就往窗外看了一眼。你也看见了吗？',
+    '我试着一口气念完了。Kestrel 在旁边悄悄给我加了三个逗号。',
+    '她明明已经进来了，还特意退回去敲了一次。还好，第二声我听见了。',
+    '她在 D 旁边画了辣条。你说，我要不要把那张试卷也收进零食柜？',
+    '结尾那两秒我听了三遍。第三遍才发现，笑出声的是我。',
+    '我也想去那条旧帖子下面回一句。哪怕只是说，我照着做，真的成功了。'
+   ][i]
+  }
+  margin.ontoggle=()=>{if(margin.open&&margin.isConnected)rustle()}
   const next=document.createElement('button'),j=(i+1)%stories.length
   next.textContent=j?'下一篇 › '+stories[j][1]:'↑ 回到首篇'
   next.onclick=()=>{show(j);nav.children[j].focus({preventScroll:true})}

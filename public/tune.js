@@ -12,13 +12,13 @@
  <input id="mix-${id}" type="range" min="0" max="100" data-key="${id}">
  ${id==='song'?'<span>循环</span>':'<button data-test="'+id+'" aria-label="试听'+label+'">试听</button>'}</div>`).join('')}
  <div class="mixPair"><button id="still">减少动态</button><button id="haptic">按键振动</button></div>
- <div class="mixPair"><button id="snowfall">首页降雪</button><button id="watchSnow">只看雪景</button></div>
+ <div class="mixPair"><button id="snowfall">雨雪显示</button><button id="watchSnow">只看雪景</button></div>
  <div class="mixEnd"><span role="status"></span><button id="mixReset">恢复默认</button></div>`
  document.body.append(box)
  const find=q=>box.querySelector(q),buttons=['muted','night','still','haptic','snowfall'],vibrate=typeof navigator.vibrate==='function'
  const status=find('[role=status]')
  find('#album').onchange=e=>{
-  pinned=e.target.value;soundtrack()
+  pinned=e.target.value;soundtrack(true)
   if(pinned&&!wantMusic)music.click()
   sync()
  }
@@ -75,7 +75,7 @@
   }else cue('key')
  }
  find('#watchSnow').onclick=()=>{
-  s.snowfall=true;p.apply();p.save();sync();box.close();citySnow.requestView();go(0)
+  s.snowfall=true;winter.choose('小雪');p.apply();p.save();sync();box.close();citySnow.requestView();go(0)
  }
  find('#mixReset').onclick=()=>{
   cutCues();pinned='';soundtrack();Object.assign(s,p.defaults)

@@ -1,4 +1,9 @@
 // A trial never touches the regular save slots. Every seat owns its random stream.
+let lastRoofBox=-1
+function pickRoofBox(){
+ const pool=cacheBox.levels.map((v,i)=>v[6]>=9&&v[6]<=15&&i!==lastRoofBox?i:-1).filter(i=>i>=0)
+ return lastRoofBox=pool[Math.floor(Math.random()*pool.length)]
+}
 const trials=(()=>{
  const dirs=['←','↑','→','↓']
  function stream(seed){return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)}
@@ -42,10 +47,10 @@ const trials=(()=>{
    shown.add(i)
    if(!near[i].some(j=>bomb[j]))near[i].forEach(reveal)
   }
-  reveal(40)
   const number=i=>near[i].filter(j=>bomb[j]).length
   // Only revealed clues and inferred flags enter the decision.
   function pick(k){
+   if(!shown.size&&!flags.size)return [40,false,'从中央开始']
    const risk=new Map(),safe=new Set()
    for(const i of shown){
     const closed=near[i].filter(j=>!shown.has(j)&&!flags.has(j))
@@ -465,6 +470,7 @@ function openTrial(id,session){
  }
  function pause(){playing=false;clearTimeout(timer);cancelAnimationFrame(raf)}
  function start(fresh){
+  if(box&&fresh&&(dlg.classList.contains('docked')||document.querySelector('.roofSlot[data-loading]')))level=pickRoofBox()
   talk.clear();pause()
   replaying=!fresh;simulated=false
   if(fresh){memory=arcMemory.round(id);seed=Math.floor(Math.random()*4294967296);record=null}

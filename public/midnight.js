@@ -3,24 +3,24 @@ const midnight=(()=>{
  const colors=['#ffcb80','#9edfff','#ffa4bd','#bcf396']
  const positions=[[.24,.33],[.76,.28],[.42,.24],[.62,.37]]
  function clock(ms=Date.now()){
-  const year=2027
+  const year=festival.episode.year
   return {year,elapsed:ms-new Date(year,0,1).getTime()}
  }
  const season=()=>{const {elapsed}=clock();return elapsed>=-7*86400000&&elapsed<7*86400000}
- const key='apple.wish.2027'
+ const key=festival.key('wish')
  function wish(){try{return localStorage.getItem(key)||''}catch{return ''}}
  let heard=0,dispose
- function boom(){
+ function boom(x=50){
   if(!audible||preferences.state.muted||!preferences.state.world||document.hidden||!awake())return
   // A distant, low-passed burst of noise with a short, soft tail.
   const c=soundContext,buf=c.createBuffer(1,Math.floor(c.sampleRate*.94),c.sampleRate),data=buf.getChannelData(0)
   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
   const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain(),t=c.currentTime
-  src.buffer=buf;filter.type='lowpass';filter.frequency.value=560
+  src.buffer=buf;filter.type='lowpass';filter.frequency.value=current===7?340:560
   filter.frequency.exponentialRampToValueAtTime(110,t+.6)
   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.54,t+.018)
   gain.gain.exponentialRampToValueAtTime(.001,t+.92)
-  src.connect(filter);filter.connect(gain);gain.connect(channels.world);shortSounds.add(src);src.start()
+  src.connect(filter);filter.connect(gain);spatial(gain,channels.world,(x-50)/155);shortSounds.add(src);src.start()
   const hush=()=>{if(document.hidden)src.stop()}
   document.addEventListener('visibilitychange',hush)
   src.onended=()=>{shortSounds.delete(src);document.removeEventListener('visibilitychange',hush);gain.disconnect()}
@@ -175,7 +175,7 @@ const midnight=(()=>{
    flights=flights.filter(f=>{
     const age=now-f.start,frame=still?12:Math.floor(age/85)
     if(age>=1955){f.el.remove();return false}
-    if(age>=510&&!f.heard){f.heard=true;if(now-lastSound>450){boom();lastSound=now}}
+    if(age>=510&&!f.heard){f.heard=true;if(now-lastSound>450){boom(f.x);lastSound=now}}
     if(!still&&frame>=5&&frame<7)flash=true
     if(frame!==f.frame){expose(f,frame);f.frame=frame}
     return true
@@ -185,13 +185,15 @@ const midnight=(()=>{
   }
   const birds='平常 放空 思考 疑惑 惊讶 认真 害羞 浅笑 困倦 =v= 盯 好可爱 宕机 委屈 红隼落头顶 打哈欠'.split(' ')
   let reply,rest,chat=[0,0]
+  const photoB=living.roof(stage,pair,say,reset)
   function quiet(){
+   photoB.stop()
    clearTimeout(reply);clearTimeout(rest);chatter.stop(stage);label.textContent=''
    flights=[];clearTimeout(raf);ink.replaceChildren();stage.classList.remove('illuminated')
   }
   function say(who,mood,text,other,scripted=false){
    chatter.stop(stage)
-   const k=who==='Kestrel',words=text+(k&&!scripted?'以上。':'')
+   const k=who==='Kestrel',words=arcTalk.voice(k,text)
    faces[0].src='home-faces/'+(k?other:mood)+'.webp'
    faces[1].src='home-k/'+String(birds.indexOf(k?mood:other)+1).padStart(2,'0')+'.webp'
    label.textContent=who+'　'+words;label.dataset.who=who
@@ -205,11 +207,12 @@ const midnight=(()=>{
    clearTimeout(reply);clearTimeout(rest)
    const l=['Lumi','温柔浅笑',k?b:a,'浅笑'],r=['Kestrel','浅笑',k?a:b,'期待']
    say(...(k?r:l))
-   reply=setTimeout(()=>{if(!document.hidden)say(...(k?l:r))},3200)
+   reply=setTimeout(()=>{if(!document.hidden&&stage.isConnected&&!document.querySelector('dialog:modal'))say(...(k?l:r))},3200)
    rest=setTimeout(reset,8500)
   }
   pair.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
-   const lines=i?[['我在数楼下的灯。','刚才亮起来的那盏，是我们家吗？'],['风速，零。','那你的呆毛怎么还在动呀？']]:[['你看，雪落在那条线上了。','嗯。给你留了一小段。'],['在这里说晚安，楼下听得见吗？','发给整座城就听得见了。']]
+   if(photoB.back||(i&&chat[i]%3===1)){chat[i]++;quiet();photoB.start();return}
+   const lines=i?[['我在数楼下的灯。','刚才亮起来的那盏，是我们家吗？'],['风速，零。以上。','那你的呆毛怎么还在动呀？']]:[[preferences.state.snowfall&&winter.now.rain?'雨把栏杆擦亮了。':preferences.state.snowfall&&winter.now.pack>.2?'你看，雪落在那条线上了。':'你看，栏杆上有一小段月光。'.replace('月光',winter.now.day?'阳光':'月光'),'嗯。给你留了一小段。'],['在这里说晚安，楼下听得见吗？','发给整座城就听得见了。']]
    exchange(i,...lines[chat[i]++%lines.length])
   })
   fire.dataset.ownSound='true'
@@ -222,28 +225,72 @@ const midnight=(()=>{
    const layers=palette.map(color=>{
     const layer=document.createElement('b');layer.style.color=color;el.append(layer);return layer
    })
-   ink.append(el);flights.push({kind,el,layers,start:now})
+   ink.append(el);flights.push({kind,x,el,layers,start:now})
    clearTimeout(raf);draw()
   }
   fire.onclick=()=>{
    const now=performance.now()
    if(now-lastFire<300)return
+   if(festival.week()&&!zero&&festival.once('lastSpark')){
+    lastFire=now
+    quiet();exchange(0,'它是不是忘了开花？','再等一下。')
+    const dot=document.createElement('i');dot.className='lastSpark123';ink.append(dot)
+    const delay=preferences.motion.matches?0:2700
+    setTimeout(()=>{
+     if(!dot.isConnected||closed||document.hidden||stage.classList.contains('playing'))return
+     dot.remove();burst(4,50,25,0)
+     if(!preferences.motion.matches)for(let j=0;j<15;j++){
+      const flake=document.createElement('i');flake.className='snow123';flake.textContent=j%3?'·':'*'
+      flake.style.left=(38+j*1.7)+'%';flake.style.animationDelay=(1+j%5*.16)+'s';ink.append(flake)
+      flake.onanimationend=()=>flake.remove()
+     }
+    },delay)
+    return
+   }
    lastFire=now
    const j=burstCount++,kind=[0,1,2,3,4,0,2,1,3][j%9]
    burst(kind,[16,83,44,69,50][kind],[25,23,52,42,54][kind],j)
-   if(j===16)exchange(1,"第十七束。","原来你真的一直在数呀！")
+   if(j===16)exchange(1,"第十七束。以上。","原来你真的一直在数呀！")
    else if(kind===4)exchange(0,'咦，是一颗白苹果！','收到。晚安。')
    else if(j===0)exchange(0,'刚才那束，窗边也能看见吧？','能。我们把窗帘拉开了。')
   }
   const games=rooftopGames(stage,pair,label,quiet,id=>exchange(id===5?0:1,...(id===5?['刚才那一步，你是不是故意让我？','……网络波动。']:['掌机收好了。','再坐一会儿吧。'])))
   const archive=document.createElement('dialog')
   archive.className='letter'
-  archive.innerHTML='<header>往期特别篇<button aria-label="关闭往期">×</button></header><button class="episode">01　去年，明年　2026 → 2027　▷</button><div>完整回放 · 2 分钟</div>'
+  archive.innerHTML='<header>往期特别篇<button aria-label="关闭往期">×</button></header><button class="episode"></button><div>完整回放 · 2 分钟</div>'
+  const {title:episodeName,year:episodeYear}=festival.episode
+  archive.querySelector('.episode').textContent='01　'+episodeName+'　'+(episodeYear-1)+' → '+episodeYear+'　▷'
   stage.append(archive)
+  const book=document.createElement('dialog')
+  book.className='letter january123'
+  stage.append(book)
+  function journal(i){
+   book.innerHTML='<header>第一天<button aria-label="合上日历">×</button></header>'
+   book.querySelector('button').onclick=()=>book.close()
+   function option(text,fn){
+    const b=document.createElement('button');b.textContent=text;b.onclick=fn;book.append(b)
+   }
+   const [heading,lines]=festival.stories[i]
+   const body=document.createElement('p');body.setAttribute('aria-live','polite')
+   body.textContent=heading+'\n'+lines.map((s,j)=>(j%2?'Kestrel　':'Lumi　')+arcTalk.voice(j%2,s)).join('\n')
+   book.append(body)
+   if(i===2){
+    const responses=[['祝 Lumi 成功','Lumi　谢谢！第一篇获奖感言就交给她写。','Kestrel　你倒是很信任我的写作。以上。'],['祝 Kestrel 成功','Kestrel　收到。以上。','Lumi　她已经把你这句截下来啦！'],['祝你们轮流第一','Lumi　按天轮吗？','Kestrel　按秒。以上。'],['祝榜单服务器平安','Kestrel　刚刚收到一封感谢信……','Lumi　谁发的？','Kestrel　服务器。以上。']]
+    for(const [choice,...reply] of responses)option(choice,()=>{body.textContent=heading+'\n'+reply.join('\n')})
+   }
+   option('‹ 上一页',()=>journal((i+3)%4));option('下一页 ›',()=>journal((i+1)%4))
+   if(!book.open)book.showModal()
+   book.scrollTop=0
+  }
+  const diary=document.createElement('button');diary.className='episode';diary.textContent='01.01　第一天 · 翻开日历'
+  diary.onclick=()=>{archive.close();journal(festival.week()?2:0)}
+  archive.append(diary)
   archive.querySelector('header button').onclick=()=>archive.close()
   const letter=q('.letter'),paper=q('textarea'),write=q('[data-wish]'),del=q('[data-delete]'),send=q('[data-send]')
   const replayControls=q('.replayControls'),stop=q('[data-stop]'),card=q('.turnYear')
   function read(){write.lastChild.textContent=wish()?'我的愿望':'写下愿望'}
+  const syncWish=e=>{if(e.key===key||e.key===null)read()}
+  window.addEventListener('storage',syncWish)
   read()
   paper.oninput=()=>{
    q('output').textContent=paper.value.length+' / 120'
@@ -278,7 +325,7 @@ const midnight=(()=>{
    mail.style.left=x*100+'%';mail.style.top=y*100+'%'
    const dx=(.5-x)*stage.clientWidth,dy=(.5-y)*stage.clientHeight
    mail.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0) scale(.25)',offset:.78},{opacity:0,transform:'scale(.1)'}],{duration:preferences.motion.matches?1:1250,easing:'steps(22)'}).onfinish=()=>mail.remove()
-   exchange(0,'看，中间那扇窗亮了。','嗯。给明年留着。')
+   exchange(0,'看，星星下面那扇窗亮了。','嗯。给明年留着。')
   }
   const beats=[
    [-60,0,'期待','还有一分钟。','平常'],
@@ -300,18 +347,19 @@ const midnight=(()=>{
    [40,1,'浅笑','新年快乐。以上。','开怀笑'],
    [49,0,'闭眼满足','苹果。','疑惑'],[52,1,'疑惑','现在就睡？','温柔浅笑'],[55,0,'温柔浅笑','不是啦，是说给他听的。','浅笑']
   ]
-  const shells=[[-36,0,84,30],[-22,1,18,26],[.4,4,50,28],[2.7,1,23,23],[3.6,3,76,27],[5.2,2,45,18],[6.4,0,15,39],[7.4,1,84,34],[9,3,46,23],[12,0,16,23],[18,1,80,25],[25,2,21,31],[36,3,54,24],[43,4,50,20]]
-  let seenZero=false,zero=null,timer,held=false,skip=false,prev=-Infinity,lastSecond,priorText='',pausedAt=null,closed=false
-  const epoch=new Date(2027,0,1).getTime()
+  const shells=[[-36,0,84,30],[-22,1,18,26],[2,4,50,28],[2.7,1,23,23],[3.6,3,76,27],[5.2,2,45,18],[6.4,0,15,39],[7.4,1,84,34],[9,3,46,23],[12,0,16,23],[18,1,80,25],[25,2,21,31],[36,3,54,24],[43,4,50,20]]
+  let roofSample=null
+  let clockChat=false,crossed=false,seenZero=false,zero=null,timer,held=false,skip=false,prev=-Infinity,lastSecond,priorText='',pausedAt=null,closed=false
+  const epoch=festival.epoch
   function finish(){
    pausedAt=null;scoreYear(null);pauseScore(false)
-   if(held){chatter.stop(q('.booth dialog')||stage);games.restore();held=false}
+   if(held){chatter.stop(q('.booth dialog')||stage);games.restore(crossed&&!zero&&Date.now()-epoch<90000);held=false;crossed=false}
    if(!stage.classList.contains('playing')){quiet();reset()}
    if(midnight.glow){midnight.glow=false;paint()}
    stage.classList.remove('finale','dimming','illuminated')
    card.hidden=replayControls.hidden=true
    pair.inert=stage.classList.contains('playing')
-   prev=-Infinity;lastSecond=null
+   roofSample=null;prev=-Infinity;lastSecond=null
   }
   function tick(){
    clearTimeout(timer)
@@ -329,7 +377,7 @@ const midnight=(()=>{
    }
    let t=zero?(now-zero)/1000:live
    if(zero&&t>=60){
-    if(held)remember(false)
+    if(held){festival.mark('replayed');remember(false)}
     finish();zero=null;t=live
    }
 
@@ -337,8 +385,14 @@ const midnight=(()=>{
    const show=!!zero||inEvent&&!skip
    if(show&&prev===-Infinity&&!stage.classList.contains('playing')&&!blocked){quiet();reset()}
    const n=Math.ceil(-t),playing=stage.classList.contains('playing')
+   if(!zero&&!blocked&&!playing&&!label.textContent&&live< -150&&festival.phase()==='eve'&&!preferences.motion.matches&&festival.once('firstSpark'))burst(0,22,30,0)
+   stage.classList.toggle('dawn123',!zero&&festival.phase()==='day'&&festival.slot()===1)
+   if(!zero&&!clockChat&&!blocked&&!playing&&live>=-120&&live< -110&&!label.textContent){
+    clockChat=true;exchange(0,'你已经看了六次时间了。','七次。')
+   }
    const changed=n!==lastSecond
    if(blocked&&show&&!zero){
+    roofSample=null
     if(held)chatter.stop(q('.booth[inert] dialog[open]')||stage)
     if(yearOrigin!==null)pauseScore(true)
     timer=setTimeout(tick,65);return
@@ -356,7 +410,7 @@ const midnight=(()=>{
     const s=Math.max(0,n)
     ;[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((v,i)=>fields[i].textContent=String(v).padStart(2,'0'))
 
-    yearBtn.querySelector('span').textContent=zero?stop.textContent:inEvent?'正在跨年':t<0?'聊聊明年':'往期特别篇'
+    yearBtn.querySelector('span').textContent=zero?stop.textContent:inEvent?'正在跨年':t<0?'聊聊明年':festival.week()&&!festival.has('plan')?'聊聊新年':'往期特别篇'
     yearBtn.disabled=inEvent&&!zero
    }
    replayControls.hidden=!zero
@@ -367,10 +421,11 @@ const midnight=(()=>{
       if(playing){const msg=document.createElement('span');msg.className='yearHint';msg.textContent='✦ 新年快乐 · 结束后可重温跨年';stage.append(msg);setTimeout(()=>msg.remove(),4800)}
       tick();return
      }
-     held=true;quiet();reset();pair.inert=true
+     crossed=!zero&&playing&&t<0;held=true;quiet();reset();pair.inert=true
      stage.classList.add('finale')
     }
-    if(held&&!zero&&!seenZero&&prev<0&&prev>=-2&&t>=0&&t<1&&!blocked){
+    const mono=performance.now()
+    if(held&&!zero&&!seenZero&&!blocked&&festival.crossedZero(roofSample,now,mono)){
      seenZero=true;remember(true)
     }
     stage.classList.toggle('dimming',t>=-10&&t<.8)
@@ -382,11 +437,15 @@ const midnight=(()=>{
      if((prev< -48&&t>=-48&&t< -47)||(prev<42&&t>=42&&t<49)){chatter.stop(stage);reset()}
     }
     if(held){
-     const words=t<0?[String(n),'']:t<2.5?['','']:t<12?['2027','新年快乐，guest。']:t<42?['','']:['','去年的最后一秒，和今年的第一秒。']
+     const words=t<0?[String(n),'']:t<2.5?[preferences.motion.matches?'2027':t<.4?'2026':t<.76?'2 · * ·':t<1.1?'· 2 ·':t<1.38?'20··':t<1.85?'202_':'2027','']:t<12?['2027','新年快乐，guest。']:t<42?['','']:['','去年的最后一秒，和今年的第一秒。']
      if(priorText!==words.join('|')){
       priorText=words.join('|');card.hidden=!words.join('')
       card.firstChild.textContent=words[0];card.lastChild.textContent=words[1]
       card.classList.toggle('after',t>=42)
+      card.classList.toggle('loose123',t>=.4&&t<1.85&&!preferences.motion.matches)
+      if(words[0]==='2027'&&t<2.5&&!preferences.motion.matches){
+       const seven=document.createElement('i');seven.textContent='7';seven.className='seven123';card.firstChild.replaceChildren('202',seven)
+      }
      }
      if(t<0&&changed&&!blocked){
       tap(.72)
@@ -396,6 +455,7 @@ const midnight=(()=>{
       faces[1].src='home-k/'+(n%2?'08':'06')+'.webp'
      }
     }
+    roofSample=held&&!zero&&!blocked?{now,mono}:null
     prev=t
    }else if(held)finish()
    timer=setTimeout(tick,show?65:300)
@@ -409,8 +469,8 @@ const midnight=(()=>{
   const talks=[
    [0,'明年的第一句话，你想好了吗？','还没。','那一起说新年快乐吧？','……可以。以上。'],
    [1,'为什么要庆祝时间流逝？','大概是因为，有些人还在身边吧。','那确实值得庆祝。'],
-   [0,'新的一年有什么目标吗？','写作榜第一。','诶？！','以上。'],
-   [0,'明年，我们三个还能在这里见面吗？','取决于一个人。','谁呀？','正在看屏幕的那个。'],
+   [0,'新的一年有什么目标吗？','写作榜第一……','诶？！','我是说，下一次。以上。'],
+   [0,'明年，我们三个还能在这里见面吗？','取决于一个人……','谁呀？','正在看屏幕的那个。'],
    [0,'今年最后一个苹果，要留给谁呢？','分成三份。','好呀。'],
    [1,'guest，留一个字给明年。','我选「见」。你呢？','「再」。','那我俩得换个顺序读。'],
    [0,'明年第一场雪，你记得叫我。','如果这场雪一直下呢？','那就陪我看到明年吧。'],
@@ -418,7 +478,7 @@ const midnight=(()=>{
    [0,'想把这一年的聊天记录打个包。','压缩率应该很高。','为什么？','你说了好多次「明天见」。'],
    [1,'明年还下井字棋吗？','好呀，这次我先手。','已记录。明年第一步，防守。'],
    [0,'guest，明年也坐这里好吗？','中间的位置留着了。','那我们往两边挪一点点。'],
-   [1,'今年有一件事没做完。','什么呀？','等你说晚安。','苹果。'],
+   [1,'今年有一件事没做完……','什么呀？','等你说晚安。','苹果。'],
    [0,'明天再见，就要说「去年见过」啦。','相隔不到一天。','听起来却好久。','所以，明天早点来。'],
    [1,'还有不到一小时。','你怎么一直在看时间？','怕你聊着聊着，错过第一秒。']
   ]
@@ -431,6 +491,9 @@ const midnight=(()=>{
    const pick=fresh[Math.floor(Math.random()*fresh.length)]
    used.add(pick);lastTalk=pick
    const [first,...lines]=pick
+   if(pick===talks[6]&&(!preferences.state.snowfall||!winter.now.rate||winter.now.rain)){
+    lines[1]='要是你比我先看见呢？';lines[2]='那就换我叫你。'
+   }
    clearTimeout(reply);clearTimeout(rest)
    function next(i){
     if(closed||document.hidden||Date.now()>=epoch-60000||!stage.isConnected)return
@@ -445,7 +508,7 @@ const midnight=(()=>{
    if(zero)return end()
    const left=epoch-Date.now()
    if(left>60000)return chatYear(left)
-   if(left<=-60000){quiet();reset();archive.showModal()}
+   if(left<=-60000){quiet();reset();if(festival.week()&&festival.once('plan')){yearBtn.querySelector('span').textContent='往期特别篇';journal(2);return}archive.querySelector('div').textContent=['完整回放 · 2 分钟',festival.has('witness')?'零点在场':'',festival.has('replayed')?'已完整回看':'',wish()?'有一封愿望':''].filter(Boolean).join(' · ');archive.showModal()}
 
   }
   archive.querySelector('.episode').onclick=()=>{archive.close();if(Date.now()>=epoch+60000)startReplay()}
@@ -459,7 +522,8 @@ const midnight=(()=>{
   function visible(){
    if(document.hidden){
     if(zero&&pausedAt===null)pausedAt=Date.now()
-    if(!zero)prev=-Infinity
+    roofSample=null
+    if(!zero){prev=-Infinity;lastSecond=null}
     if(yearOrigin!==null)pauseScore(true)
     clearTimeout(timer);quiet()
    }else tick()
@@ -467,9 +531,9 @@ const midnight=(()=>{
   document.addEventListener('visibilitychange',visible)
   dispose=()=>{
    scoreYear(null);pauseScore(false);closed=true;clearTimeout(timer);document.removeEventListener('visibilitychange',visible)
-   if(archive.open)archive.close()
+   if(book.open)book.close();if(archive.open)archive.close()
    if(letter.open)letter.close()
-   games.destroy();quiet()
+   window.removeEventListener('storage',syncWish);games.destroy();quiet()
    if(midnight.glow){midnight.glow=false;paint()}
   }
   tick()
@@ -479,12 +543,17 @@ const midnight=(()=>{
   let start=0,next=Date.now()+12000
   setInterval(()=>{
    const now=Date.now(),{elapsed}=clock(now)
+   if(!document.hidden&&elapsed>=0&&elapsed<301000){
+    for(const [sec,id,text] of [[0,'year','年份已更新。'],[60,'online','两名电子生命仍在线。'],[300,'guestLight','第 37 号访客的窗户仍亮着。']]){
+     if(elapsed>=sec*1000&&elapsed<sec*1000+1000)citySnow.yearEntry(id,text)
+    }
+   }
    if(current||document.hidden||!season()){if(start){draw(-1);start=0}return}
    if(elapsed>=0&&elapsed<4300)start=now-elapsed
    else if(now>next&&!preferences.motion.matches){start=now;next=now+47000}
    if(start){draw(now-start);if(now-start>=4300)start=0}
   },150)
-  window.addEventListener('storage',e=>{if(e.key===key)paint()})
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)paint()})
  }
  let echo=false
  function remember(real){

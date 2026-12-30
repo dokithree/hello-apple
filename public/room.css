@@ -91,3 +91,19 @@
  #page #inside #littlePane{left:1%}
 }
 #inside #view,#inside #paneSnow{object-fit:cover;object-position:50% 65%}
+
+/* Keep the letters on the physical sill even when the skyline is cropped. */
+.casement .sillWords{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;gap:1px;color:#e2f3ff;font:clamp(12px,4cqh,16px)/1.25 Fusion,monospace;text-shadow:0 1px 2px #18273e;transition:opacity 9s linear}
+.sillWords.thaw{opacity:0}
+.sillWords>span{animation:sillFall 48s linear both}
+@keyframes sillFall{
+ 0%{opacity:0;transform:translate(-5px,-15cqh)}
+ 5%{opacity:.85;transform:translate(2px,-8cqh)}
+ 10%,56%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
+ 94%,100%{opacity:0;transform:none;clip-path:inset(0 0 100% 0)}
+}
+@media(prefers-reduced-motion:reduce){
+ .casement .sillWords{transition:none}
+ .sillWords>span{animation:none}
+}
+.stillUI .sillWords>span{animation:none!important}

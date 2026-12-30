@@ -79,7 +79,7 @@ function startGame(){
  cells.forEach((b,i)=>b.onclick=()=>pick(i))
  begin.onclick=confirm
  q('[data-pause]').onclick=pause
- q('[data-back]').onclick=exit;q('[data-exit]').onclick=pause
+ q('[data-back]').onclick=exit;q('[data-exit]').onclick=exit
  q('[data-resume]').onclick=()=>{paused=false;veil.hidden=true;if(['input','watch'].includes(state))replay();else if(state==='clear')next()}
  q('[data-new]').onclick=()=>{paused=false;veil.hidden=true;reset()}
  dlg.oncancel=e=>{e.preventDefault();if(paused)q('[data-resume]').click();else pause()}

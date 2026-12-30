@@ -2,8 +2,10 @@
 const arcTalk=(()=>{
  function voice(i,text){
   if(!i||!text)return text
-  const body=text.trim().replace(/(?:以上。?)+$/u,'').replace(/，$/,'。')
-  return body+(!body||/[。！？…～]$/.test(body)?'':'。')+'以上。'
+  // A full turn ends once. Leave silence, unfinished clauses and interruptions open.
+  const body=text.trim().replace(/(?:以上[。！!]?\s*)+$/u,'以上。')
+  if(!body||/(?:以上。|[—，、：]|…+|\.{3})$/u.test(body))return body
+  return body+(/[。！？～!?~]$/u.test(body)?'':'。')+'以上。'
  }
  function create(dialog,outputs,locate){
   const cast=locate?arcFaces.cast(dialog,locate):null

@@ -27,6 +27,7 @@ function duelTV(fist,session,bridge){
  const table=linked?sharedTable:null
  const dlg=document.createElement('dialog')
  dlg.id='fists';dlg.className='duelTV'
+ if(fist)dlg.classList.add('handMatch')
  const names=['Lumi','Kestrel'],speeds=[.5,1,2,4],hands=rps.hands
  dlg.innerHTML=`<header><button data-back>‹ 游戏机</button><strong>${fist?'猜拳':'井字棋'} · 观战</strong><button data-more>菜单</button></header>
  <section class="tvScreen"><div class="tvStage">
@@ -44,7 +45,7 @@ function duelTV(fist,session,bridge){
  let faces=['期待','06']
  let log,board,turn,score,brain,ended,running,timer,thinking=false,speed=1,starter=1,line,last,dialogue
  let source=null,human=-1,cursor=4,seed
- dlg.roofGuest=()=>human>=0&&!ended
+ dlg.roofGuest=()=>human>=0||!!source
  const mine=()=>!ended&&human>=0&&(fist||human===turn)
  function random(){
   seed=(Math.imul(1664525,seed)+1013904223)>>>0
@@ -61,7 +62,7 @@ function duelTV(fist,session,bridge){
    score=(before?.score??score).slice()
    log=log.slice(0,at);human=seat;cursor=0;ended=false;list.scrollTop=0
    last='第 '+(at+1)+' 手 · 你替 '+names[seat]+' 出拳'
-   dialogue=seat?['换你来跟我猜啦？','交给你了。以上。']:['这手你来猜吧！','我会留意你的习惯。以上。']
+   dialogue=seat?['换你来跟我猜啦？','交给你了。']:['这手你来猜吧！','我会留意你的习惯。以上。']
    face(0,'期待');face(1,'06');paint();return
   }
   log=log.slice(0,at);board=Array(9).fill(0)
@@ -70,7 +71,7 @@ function duelTV(fist,session,bridge){
   human=turn;cursor=board[4]?board.indexOf(0):4
   line=null;ended=false;list.scrollTop=0
   last='第 '+(at+1)+' 手 · 你替 '+names[human]+' 落子'
-  dialogue=human?['那我就跟你下一盘啦。','这一步交给你。以上。']:['等等，你有别的走法吗？','我等你落子。以上。']
+  dialogue=human?['那我就跟你下一盘啦。','这一步交给你。']:['等等，你有别的走法吗？','我等你落子。']
   face(0,'期待');face(1,'06');paint()
  }
  function restore(){
@@ -126,11 +127,16 @@ function duelTV(fist,session,bridge){
    (k.first?'此前交手 '+k.games+' 场':k.final?'参考决胜手习惯':'追踪'+(k.active.length?['重复','顺循环','逆循环','模仿','反击','胜留','败换','偏好'][k.active[0].i]:'走势'))+'，'+['直接预测','反向推演一层','反向推演两层'][k.layer]+'，猜'+hands[k.guess]+'（'+pct(k.forecast[k.guess])+'）。']
   const same=log.at(-1)?.k===k.hand
   if(human>=0)reason[human]='由你出拳 · '+hands[input]
-  log.push({before,seed:startSeed,l:l.hand,k:k.hand,text:hands[l.hand]+' / '+hands[k.hand]+'　'+victor,reason})
+  const brief=[
+   [l.two.some(Boolean)?'前两手':l.one.some(Boolean)?'上一手':log.length?'出拳频率':'等概率',hands[l.guess]],
+   [k.final?'决胜习惯':k.first?'开局记录':k.layer?'反推'+k.layer+'层':k.active.length?'追踪'+['重复','顺序','逆序','模仿','反击','胜留','败换','偏好'][k.active[0].i]:'看走势',hands[k.guess]]
+  ]
+  if(human>=0)brief[human]=['你来出拳','']
+  log.push({before,seed:startSeed,brief,result,l:l.hand,k:k.hand,text:hands[l.hand]+' / '+hands[k.hand]+'　'+victor,reason})
   last=ended?names[result-1]+' 赢得比赛！':victor
-  dialogue=ended?(result===1?['五分！这次我记住啦。','下一场我还会记得。以上。']:['再来一场，我重新想想。','五分，记录完毕。以上。']):
+  dialogue=ended?(result===1?['五分！这次我记住啦。','下一场我还会记得。']:['再来一场，我重新想想。','五分，记录完毕。以上。']):
    same?['你又出了'+hands[k.hand]+'呀。','没有规定必须换。以上。']:
-   result===0?['咦，想到一起了。','平手，再来。以上。']:result===1?['这分归我啦！','调整预测。以上。']:['唔，被猜到了……','拿下一分。以上。']
+   result===0?['咦，想到一起了。','平手，再来。']:result===1?['这分归我啦！','调整预测。']:['唔，被猜到了……','拿下一分。']
   if(human>=0)dialogue[human]=ended?'这局练习结束啦。':'你替我出了'+hands[input]+'。'
   face(0,['疑惑','开怀笑','鼓脸生气'][result]);face(1,['03','05','08'][result])
  }
@@ -143,8 +149,8 @@ function duelTV(fist,session,bridge){
   const mark=turn?'O':'X'
   log.push({i,seed:before,text:(manual?"你 · ":"")+names[turn]+'　'+mark+' · '+tvCell[i],reason:[turn?'':reason,turn?reason:'']})
   last=ended?(line?names[turn]+' 连成三子！':'平局 · 棋盘满了'):names[turn]+' 落在'+tvCell[i]
-  dialogue=ended?(line?(turn?['啊，这条线没守住。','连线完成。以上。']:['这条线我留了好久！','下局换先手。以上。']):['九格都坐满啦。','平局。再来。以上。']):
-  turn?['让我看看还剩哪条线……',reason+'以上。']:[reason,'正在计算下一步。以上。']
+  dialogue=ended?(line?(turn?['啊，这条线没守住。','连线完成。以上。']:['这条线我留了好久！','下局换先手。']):['九格都坐满啦。','平局。再来。']):
+  turn?['让我看看还剩哪条线……',reason]:[reason,'正在计算下一步。']
   face(0,ended?(line?(turn?'疑惑':'开怀笑'):'温柔浅笑'):turn?'认真思考':'期待')
   face(1,ended?(line?(turn?'08':'13'):'03'):turn?'06':'11')
   turn=1-turn
@@ -190,12 +196,28 @@ function duelTV(fist,session,bridge){
   q('[data-speed]').textContent=speeds[speed]+'×'
  }
  function paint(){
+  dlg.roofResult=ended?{draw:!fist&&!line,close:fist&&score.includes(4)}:null
   const r=log.at(-1)
   seats.forEach((s,i)=>{
    s.querySelector('b').textContent=fist?score[i]:i?'O':'X'
    s.classList.toggle('tvOn',!ended&&(fist||i===turn))
   })
   q('.tvField').innerHTML=fist?'<div class="tvFists">'+[r?.l,r?.k].map(x=>'<div>'+(x==null?'?':rps.icon(x)+hands[x])+'</div>').join('<small>VS</small>')+'</div>':'<div class="tvGrid">'+board.map((x,i)=>'<span class="'+(line?.includes(i)?'three':r?.i===i?'fresh':'')+'">'+(x===1?'X':x?'O':'')+'</span>').join('')+'</div>'
+  if(fist&&(dlg.closest('.roofSlot')||document.querySelector('.roofSlot[data-loading]'))){
+   const hand=q('.tvFists')
+   const title=document.createElement('div')
+   title.className='handTally'
+   title.innerHTML='<span>Lumi</span><strong>'+score.join(' : ')+'</strong><span>Kestrel</span>'
+   hand.before(title)
+   hand.querySelector('small').textContent=ended?'终局':log.length?'第 '+log.length+' 手':'抢五'
+   for(const [i,el] of [...hand.querySelectorAll('div')].entries()){
+    const [basis,prediction]=r?.brief?.[i]||[i?'回看开局':'观察对手','']
+    const detail=document.createElement('small')
+    detail.textContent=basis+(prediction?' · 猜'+prediction:'')
+    el.append(detail)
+    if(r?.result===i+1)title.children[i*2].classList.add('handPoint')
+   }
+  }
   if(fist&&mine())highlight()
   if(!fist&&mine())q('.tvGrid').innerHTML=board.map((x,i)=>'<button data-cell="'+i+'" aria-label="'+tvCell[i]+(x?x===1?' X':' O':' 空位')+'" '+(x?'disabled':'')+' class="'+(i===cursor?'aim':'')+'">'+(x===1?'X':x?'O':'')+'</button>').join('')
   if(!fist)q('.tvGrid').querySelectorAll('span,button').forEach(el=>el.dataset.symbol=el.textContent)
@@ -204,7 +226,9 @@ function duelTV(fist,session,bridge){
   const follow=ended&&!source?(fist?(score[0]===5?['要不要现在就试试？','好。手先藏到背后。']:['你猜我第一手出什么？','先把手里的石头放下。']):!line?['这回还要抢中间吗？','你先挑。我等你。']:[]):[]
   speech.sync(false)
   const note=ended&&!source&&!restoredEnd?memory.finish(fist?score[1]-score[0]:line?(turn===1?-1:1):0,score.slice()):null
-  if(note)speech.pair(note,note.l,note.k,note)
+  if(fist&&note?.lastChance&&dlg.roofScene&&!note.shown){
+   note.shown=true;speech.clear();dlg.roofScene(note)
+  }else if(note)speech.pair(note,note.l,note.k,note)
   else if(!source&&running&&!ended&&!fast&&[3,4,9,10].includes(log.length))
    speech.silence(dialogue,log.length%2?['认真思考','03']:['温柔浅笑','06'])
   else speech.pair(dialogue,dialogue[0],dialogue[1],{faces:faces.slice(),scene:ended&&!source&&(fist||line)?(fist?score[0]===5:turn===1)?'afterLoss':'checkIn':undefined,first:!fist&&!ended&&log.length&&turn===0?1:0,instant:!ended&&(!running||fast),follow})
@@ -241,7 +265,7 @@ function duelTV(fist,session,bridge){
   if(fist)brain=rps.versusLumi()
   ended=false;running=true
   last=fist?'石头、剪刀、布！':names[turn]+' 先手'
-  dialogue=fist?['这回你会先出什么呢？','先看看你的习惯。以上。']:['让我先看看棋盘。','目标，三子连线。以上。']
+  dialogue=fist?['这回你会先出什么呢？','先看看你的习惯。']:['让我先看看棋盘。','目标，三子连线。以上。']
   face(0,'期待');face(1,'06');paint();schedule()
  }
  const hidden=()=>{if(document.hidden&&!dlg.roofWaiting)freeze()}
@@ -255,7 +279,7 @@ function duelTV(fist,session,bridge){
  if(linked){
   memory=arcMemory.round(5);seed=Math.floor(Math.random()*4294967296)
   starter=0;turn=0;log=[];score=[0,0];board=Array(9).fill(0);ended=false
-  last='轮到 Lumi 落子';dialogue=['位置留好了。','接着下。以上。']
+  last='轮到 Lumi 落子';dialogue=['位置留好了。','接着下。']
   for(const cell of table.moves)playCell(cell)
   restoredEnd=ended;human=table.hand
   running=!table.paused&&!ended&&!mine()

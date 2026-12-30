@@ -117,14 +117,24 @@ const arcGifts=(()=>{
     if(lights){
      const replay=line('button','▷ 重温灯光  '+lights.map(n=>n+1).join(' · '))
      replay.dataset.ownSound='true'
+     const answer=line('small','')
      replay.onclick=()=>{
+      answer.textContent=''
       clearInterval(blink)
       const dots=cards[i].querySelectorAll('.giftArt i')
       const reset=()=>dots.forEach(el=>el.classList.remove('lit'))
       let t=0
       function pulse(){
-       reset()
-       if(!d.open||t===10){clearInterval(blink);return}
+       if(t<=15)reset()
+       if(!d.open||document.hidden||t===18){reset();clearInterval(blink);return}
+       if(t>=10){
+        if(t===15){
+         dots[1*9+7].classList.add('lit');tap(.66)
+         answer.textContent='……对街亮了一下。回家看看窗台吧。'
+         souvenirStore.rememberSixth()
+        }
+        t++;return
+       }
        if(!(t%2)){
         const n=lights[t/2]
         dots.forEach((el,z)=>{if(Math.abs(z%9-(n%2?6:2))<2&&Math.abs(Math.floor(z/9)-(n>=2?6:2))<2)el.classList.add('lit')})
@@ -137,7 +147,7 @@ const arcGifts=(()=>{
     }else line('p','再答对第 5 轮，就能把那五下灯光也收进来。')
    }
    const [,l,,k]=row[5]
-   line('p','Lumi　'+l);line('p','Kestrel　'+k+'以上。')
+   line('p','Lumi　'+l);line('p','Kestrel　'+arcTalk.voice(1,k))
   }
   const cards=keys.map((key,i)=>{
    const el=document.createElement('button'),row=memories.get(key)
@@ -149,5 +159,5 @@ const arcGifts=(()=>{
   d.onclose=()=>{clearInterval(blink);d.remove()}
   document.body.append(d);select(selected);d.showModal()
  }
- return {extra,grant,trial,restore,open,count}
+ return {extra,grant,trial,restore,open,count,streetTrace:()=>owned(3)?trace(notes.echoGlass?.lights):null}
 })()

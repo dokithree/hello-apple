@@ -40,7 +40,7 @@ const chatter=(()=>{
    if(j%Math.max(1,Math.round(c.sampleRate/7000))===0)hold=Math.round(wave*5)/5
    pcm[j]=env*accent*.093*a.volume*((1-grit)*wave+grit*hold+grit*.10*Math.sin(phase*6.8))
   }
-  const src=c.createBufferSource();src.buffer=buf;src.connect(channels.voice)
+  const src=c.createBufferSource();src.buffer=buf;spatial(src,channels.voice,a.i?.18:-.18)
   shortSounds.add(src);a.sources.add(src)
   src.onended=()=>{a.sources.delete(src);shortSounds.delete(src);src.disconnect()}
   src.start()

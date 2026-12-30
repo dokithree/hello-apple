@@ -61,7 +61,7 @@ function visitCoast(onReturn){
  }
  const size=new ResizeObserver(resize);size.observe(d)
  resize();frame(performance.now())
- let opening=sweep(d,false,()=>{opening=null})
+ let opening;opening=sweep(d,false,()=>{opening=null})
  function leave(){
    if(closing)return
    closing=true;cancelAnimationFrame(timer);size.disconnect()
