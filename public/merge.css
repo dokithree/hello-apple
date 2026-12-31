@@ -78,6 +78,6 @@ html:has(#merge){overflow:hidden;overscroll-behavior:none}
  width:min(100cqw,calc(100cqh * var(--portrait-lumi)));margin-inline:auto
 }
 .actorBox>img[src*="home-k/"],.deskFace>img[src*="home-k/"]{
- position:absolute;inset:auto auto 0 50%;translate:-50% 0;
+ position:absolute;inset:auto 0 0;margin-inline:auto;
  width:min(100cqw,calc(100cqh * var(--portrait-kestrel)));height:auto;max-width:none;max-height:none
 }

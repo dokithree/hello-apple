@@ -1,6 +1,6 @@
 let stopGame,gameKey
 const sound=$('#sound'),music=$('#music')
-let audible=true,wantMusic=false,soundContext,track,fxBus
+let audible=true,wantMusic=true,soundContext,track,fxBus
 const buffers=new Map(),channels={},shortSounds=new Set()
 let outputGain,soundEpoch=0
 function cutCues(){
@@ -53,7 +53,7 @@ function mixAudio(){
  ramp(fxBus,audible?1:0)
  for(const key in channels)ramp(channels[key],pref[key]/70*(key==='song'&&document.body.classList.contains('archive130')?.24:1)*(key==='song'&&document.querySelector('.booth.resting')?.55:1)*(key==='song'?(current===2?.38:current===7?.52:1):1)*(key==='song' && typeof chatter!=='undefined' && chatter.duck ? .63 : 1))
 }
-try{audible=localStorage.clickSound!=='off';wantMusic=localStorage.appleMusic==='on'}catch{}
+try{audible=localStorage.clickSound!=='off';wantMusic=localStorage.appleMusic!=='off'}catch{}
 function setSound(){
  sound.textContent=audible?'音效 开':'音效 关'
  sound.setAttribute('aria-pressed',audible)
@@ -200,6 +200,7 @@ function prime(){
  }
 }
 for(const type of ['pointerdown','keydown'])document.addEventListener(type,prime,{capture:true,once:true})
+document.addEventListener('pointerup',()=>{if(soundContext?.state==='suspended')awake()},{capture:true,once:true})
 document.addEventListener('visibilitychange',()=>{
  if(!soundContext)return
  if(document.hidden){cutCues();soundContext.suspend().catch(()=>{})}

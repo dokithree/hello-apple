@@ -83,7 +83,7 @@
 @media(max-width:760px){#scene:has(.midnight){height:clamp(535px,73svh,780px)}}
 @media(prefers-reduced-motion:reduce){.midnight *{animation:none!important;transition:none!important}}
 .midnight .yearPair button:first-child img{width:min(var(--seat),calc(var(--seat) * var(--portrait-lumi)));height:auto;transform:translateY(4.8%)}
-.midnight .yearPair button:nth-child(2) img{position:absolute;left:50%;bottom:-1%;translate:-50% 0;width:calc(100% * var(--portrait-kestrel));height:auto;max-height:none}
+.midnight .yearPair button:nth-child(2) img{position:absolute;left:0;right:0;bottom:-1%;margin-inline:auto;width:calc(100% * var(--portrait-kestrel));height:auto;max-height:none}
 /* Keep the desk edge, allow the bird above the regular portrait. */
 .midnight .yearPair{--seat:var(--size);clip-path:inset(-60% -5% -2px)}
 .midnight .yearPair button:nth-child(2){width:var(--seat);height:var(--seat);overflow:visible;position:relative}
@@ -158,3 +158,7 @@
 }
 .midnight.offSeason .roofTime{visibility:hidden}
 #page .letter .episode{display:block;margin:16px 0;width:100%;background:#12253d;border:1px solid #52667c;color:#ffdb91;font:clamp(12px,3.4vw,18px) Fusion;min-height:54px}
+
+#page .roofMenu button[hidden]{display:none}
+#page .roofMenu [data-archive]{color:#c6cbef}
+#page .roofMenu:has([data-archive]:not([hidden])) button{height:clamp(29px,7cqh,54px)}

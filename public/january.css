@@ -2,7 +2,7 @@
 #page .january123 p{white-space:pre-line;line-height:1.65;color:#dceaf3;font-size:16px;margin:12px 0}
 #page .january123>button{padding:9px 10px;margin:3px;border:1px solid #415972;color:#cce7af;background:#142539;font:16px Fusion,monospace}
 #page .january123>button:hover,#page .january123>button:focus-visible{border-color:#ffe798;color:#ffe798}
-.midnight .turnYear.loose123 strong{font-size:min(14cqw,22cqh);color:#ffe2ab}
+.midnight .turnYear.loose123 strong{line-height:min(21cqw,30cqh);font-size:min(14cqw,22cqh);color:#ffe2ab}
 .seven123{display:inline-block;font-style:normal;animation:land123 .4s steps(6) both}
 @keyframes land123{from{transform:translate(60%,-65%);opacity:.3}}
 .skyInk .lastSpark123,.skyInk .snow123{position:absolute;left:50%;top:25%;color:#fff6dd;font:18px Fusion,monospace;animation:lift123 2.7s steps(20) both}

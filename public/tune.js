@@ -79,7 +79,7 @@
  }
  find('#mixReset').onclick=()=>{
   cutCues();pinned='';soundtrack();Object.assign(s,p.defaults)
-  if(wantMusic)music.click()
+  if(!wantMusic)music.click()
   if(!audible)sound.click()
   p.apply();update();tap()
  }
