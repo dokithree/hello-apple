@@ -44,15 +44,15 @@ const postOffice=(()=>{
  function bar(){const a=document.createElement('div');a.className='bar127';d.append(a);return a}
  function actors(){d.insertAdjacentHTML('beforeend','<div class="faces127"><img alt="Lumi" src="'+portraits.idle('home-faces/期待.webp')+'"><img alt="Kestrel" src="'+portraits.idle('home-k/08.webp')+'"></div>')}
  const memos=[
- ['游戏机使用条例','今日游戏机使用时间限制为两小时。','更正　四小时。','此条公告已撤回。'],
- ['关于鸟类停放','即日起禁止在本人头顶停放鸟类。以上。','Lumi：它好像不识字诶。','……请识字的人转告它。以上。'],
- ['摸头次数','每人每天限摸三次头。以上。','Lumi：是每个人只能摸三次，还是每个人只能被摸三次？','本条例存在漏洞。先把手放下。以上。'],
- ['失物招领','拾到绿色发卡一枚，已物归原主。以上。','Lumi：诶？什么时候还给我的？','你睡着的时候。别摸歪了。以上。'],
- ['终端使用规范','请勿在终端内输入无意义字符。以上。','Lumi：asdhjkl……','尤其是管理员。以上。'],
- ['窗沿积雪','今日暂停清扫窗沿积雪。以上。','Lumi：为什么呀？','……有人还没看见。'],
- ['临时站长任期','本人将于今日卸任临时站长。以上。','因暂无其他候选人，任期延长一天。','本公告每日自动更新。以上。'],
- ['跨年值班表','今日值班至 23:59。以上。','Lumi：那明年第一分钟怎么办？','……我又没说要走。'],
- ['关于晚安','本站禁止熬夜。以上。','Lumi：那现在还在看公告的人呢？','读完这一条就去睡觉。苹果。']
+ ['游戏机使用条例', ['Kestrel','今日游戏机使用时间限制为两小时。'], ['Kestrel','更正　四小时。'], ['系统','此条公告已撤回。']],
+ ['关于鸟类停放', ['Kestrel','即日起禁止在本人头顶停放鸟类。以上。'], ['Lumi','它好像不识字诶。'], ['Kestrel','……请识字的人转告它。以上。']],
+ ['摸头次数', ['Kestrel','每人每天限摸三次头。以上。'], ['Lumi','是每个人只能摸三次，还是每个人只能被摸三次？'], ['Kestrel','本条例存在漏洞。先把手放下。以上。']],
+ ['失物招领', ['Kestrel','拾到绿色发卡一枚，已物归原主。以上。'], ['Lumi','诶？什么时候还给我的？'], ['Kestrel','你睡着的时候。别摸歪了。以上。']],
+ ['终端使用规范', ['Kestrel','请勿在终端内输入无意义字符。以上。'], ['Lumi','asdhjkl……'], ['Kestrel','尤其是管理员。以上。']],
+ ['窗沿积雪', ['Kestrel','今日暂停清扫窗沿积雪。以上。'], ['Lumi','为什么呀？'], ['Kestrel','……有人还没看见。']],
+ ['临时站长任期', ['Kestrel','本人将于今日卸任临时站长。以上。'], ['Kestrel','因暂无其他候选人，任期延长一天。'], ['Kestrel','本公告每日自动更新。以上。']],
+ ['跨年值班表', ['Kestrel','今日值班至 23:59。以上。'], ['Lumi','那明年第一分钟怎么办？'], ['Kestrel','……我又没说要走。']],
+ ['关于晚安', ['Kestrel','本站禁止熬夜。以上。'], ['Lumi','那现在还在看公告的人呢？'], ['Kestrel','读完这一条就去睡觉。苹果。']]
  ]
  function archive(){
   open('临时站长　/　公告存档')
@@ -65,7 +65,18 @@ const postOffice=(()=>{
   function turn(step){
    i=(i+step+memos.length)%memos.length
    title.textContent=memos[i][0]
-   lines.forEach((el,j)=>el.textContent=memos[i][j+1])
+   lines.forEach((el,j)=>{
+    const [author,text]=memos[i][j+1]
+    const by=document.createElement('span')
+    by.className='memoBy';by.textContent=author+'：'
+    el.dataset.author=author
+    el.replaceChildren(by)
+    if(text.endsWith('以上。')){
+     const tail=document.createElement('span')
+     tail.className='memoEnd';tail.textContent='以上。'
+     el.append(text.slice(0,-3),tail)
+    }else el.append(text)
+   })
    count.textContent=String(i+1).padStart(2,'0')+' / '+String(memos.length).padStart(2,'0')
    if(step)write(key+'memoIndex',String(i))
   }
@@ -87,7 +98,7 @@ const postOffice=(()=>{
   read('apple.bird126')&&day.getDate()%2?1:snow?5:seen('game')&&day.getDate()%2===0?0:pick
  const notes=['她说只玩一局。我去给她续了两次茶。','小家伙在她头上睡着了。小声一点哦。','呆毛按下去，松手就会弹回来。你试试？','今天醒来的时候，刘海已经别好啦。','刚刚擦键盘的时候，好像发出去了什么……','今天的雪很好看。可以多看一会儿。','昨天也是她的最后一天呢。',snow?'雪落在值班表上了。我把最后一行擦干净啦。':'天台的风把值班表吹到我这边啦。','再小声说一次，苹果。','新年的第一张便签，留给第一个路过的你。']
  note('Lumi　·　窗边便签\n'+notes[topic])
- const headline=topic===9?'新年第一班，已签到。两个人。以上。':topic===0&&h>=12?(h<18?'今日游戏机使用时间限制为四小时。':'此条公告已撤回。'):memos[topic][1]
+ const headline=topic===9?'新年第一班，已签到。两个人。以上。':topic===0&&h>=12?(h<18?'今日游戏机使用时间限制为四小时。':'此条公告已撤回。'):memos[topic][1][1]
  const memo=note('Kestrel　·　临时站长\n'+headline)
  const b=bar()
  btn(b,'公告存档',archive)
