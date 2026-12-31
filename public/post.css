@@ -47,3 +47,7 @@
 @keyframes beam129{50%{opacity:.25}}
 .work127.moving129 .rail129:before,.work127.moving129 .rail129:after{animation:beam129 1.6s steps(2) infinite}
 .work127.moving129 .rail129:after{animation-delay:-.8s}
+#post127 .memoTitle{color:#ffdb91;text-align:center}
+#post127 .memoNav{justify-content:space-between;gap:4px;font-size:clamp(13px,4vw,16px)}
+#post127 .memoNav button{padding:8px;min-height:44px}
+#post127 .memoTitle~p{min-height:3.2em;overflow-wrap:anywhere}

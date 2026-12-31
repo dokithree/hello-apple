@@ -624,6 +624,7 @@ let beat=0,replyTimer,previous='',streak=0,touchUntil=0
 const plays=new Map()
 const playKey=k=>(visiting?'duo:':'solo:')+k
 function interrupt(){
+ chatter.stop(d);petFaceAt=petVoiceAt=-Infinity
  beat++
  clearTimeout(replyTimer)
 }
@@ -636,12 +637,14 @@ function caption(line){
  label.textContent=(other?'Kestrel':'Lumi')+' · '+(other?line.slice(8):line)
  bar.replaceChildren(label)
 }
-function showLumi(face,line,settle=true,level=3,answer=''){
+function showLumi(face,line,settle=true,level=3,answer='',petting=false){
  const ticket=beat
  stage.stop('lumi')
  portraits.swap($('#portrait'),'home-faces/'+face+'.webp','Lumi · '+face,level,()=>{
-  if(level===0||ticket===beat||level===4)caption(line)
-  else caption('')
+  if(!petting){
+   if(level===0||ticket===beat||level===4)caption(line)
+   else caption('')
+  }
   if(answer&&ticket===beat&&visiting){
    const respond=()=>{
     if(ticket!==beat||!visiting||!d.open||scene.dataset.dark||mode)return
@@ -654,7 +657,7 @@ function showLumi(face,line,settle=true,level=3,answer=''){
   delete desk.dataset.mood
   if(face!=='平常')desk.dataset.mood=face
   if(settle&&face!=='平常')stage.play('lumi',()=>{},{duration:5200,finish:()=>showLumi('平常','',false,0)})
- })
+ },petting)
 }
 // [Lumi face, caption, Kestrel frame, reply]. Empty caption keeps the room quiet.
 const moments=new Map(Object.entries({
@@ -1351,6 +1354,7 @@ function closeTTY(){
 function back(){if(mode){stopMode();print("已回到共享终端。");return}if(d.classList.contains('list')){position=menu.scrollTop;closeTTY()}else list(true)}
 d.addEventListener('cancel',e=>{e.preventDefault();back()})
 d.addEventListener('close',()=>{listening=null;clearTimeout(reaction);clearTimeout(pending)})
+let petFaceAt=-Infinity,petVoiceAt=-Infinity
 let listening=null,exposed=false,misses=0,calls=0,lastTap='',tapAt=0,taps=0
 function hearGuest(){
  if(listening===null||!d.open||document.hidden)return false
@@ -1375,14 +1379,30 @@ scene.addEventListener('click',e=>{
  const id=e.target.id
  if(id!=='portrait'&&id!=='visitor')return
  const now=performance.now()
+ const pet=id==='portrait'
+ const animate=pet&&now-petFaceAt>=350
+ const voice=pet&&now-petVoiceAt>=100
+ if(pet&&!animate&&!voice)return
  taps=id===lastTap&&now-tapAt<2800?taps+1:1
  lastTap=id;tapAt=now
  clearTimeout(reaction)
- interrupt();touchUntil=performance.now()+1000
- if(id==='portrait'){
-  showLumi('被摸头',taps<3?'嗯？':'再摸就要睡着了。')
+ touchUntil=now+1000
+ if(pet){
+  beat++;clearTimeout(replyTimer)
+  if(animate){
+   petFaceAt=now
+   showLumi('被摸头','',true,3,'',true)
+  }
+  if(voice){
+   petVoiceAt=now
+   const line=taps<3?'嗯？':'再摸就要睡着了。'
+   chatter.stop(d)
+   caption(line)
+   chatter.speak(d,$('#asideText'),0,line,{petting:true,mood:'被摸头'})
+  }
   if(visiting&&taps===3)visitorFace(15)
  }else if(visiting){
+  interrupt()
   if(!exposed&&hist.at(-1)?.toLowerCase()==='who'&&!d.classList.contains('list')){
    exposed=true;visitorFace(4)
    print('Kestrel　隐身 → 已被发现\nKestrel：请求撤销本次发现。以上。\n试试 undo')
@@ -1901,7 +1921,7 @@ window.addEventListener('apple:midnight',e=>{
  discover('yearSecond',true);yearLog()
 })
 setInterval(()=>{if(d.open){syncJanuaryMenu();yearLog()}},1000)
-function openTTY(s){warmLamp();januaryMail();showLumi('平常','',false,0);list(!s);tick();d.showModal();lampState();screens.idle();d.focus();login();yearLog();if(Date.now()>=festival.epoch&&Date.now()<+new Date(festival.episode.year,0,2)&&festival.once('hello'))print('Lumi　新年快乐，guest。今年的第一条登录记录，写好啦。','found');if(festival.phase()==='eve'&&festival.once('future'))print('[2027-01-01 00:00:01] 新年快乐！\nKestrel　发早了。以上。','found');refreshUnread();opening=sweep(d,false,()=>{opening=null});if(s)run(s);else log.scrollTop=log.scrollHeight}
+function openTTY(s){portraits.warmPets();warmLamp();januaryMail();showLumi('平常','',false,0);list(!s);tick();d.showModal();lampState();screens.idle();d.focus();login();yearLog();if(Date.now()>=festival.epoch&&Date.now()<+new Date(festival.episode.year,0,2)&&festival.once('hello'))print('Lumi　新年快乐，guest。今年的第一条登录记录，写好啦。','found');if(festival.phase()==='eve'&&festival.once('future'))print('[2027-01-01 00:00:01] 新年快乐！\nKestrel　发早了。以上。','found');refreshUnread();opening=sweep(d,false,()=>{opening=null});if(s)run(s);else log.scrollTop=log.scrollHeight}
 $('#launch').onclick=()=>openTTY()
 let home=$('main form'),old=home.onsubmit
 home.onsubmit=e=>{let s=input.value.trim();if(/^(sea|ping gpt|cd +\/sea\/?)$/i.test(s)){e.preventDefault();input.value='';openTTY(s);return}if(/^(tty|terminal|linux|终端)$/i.test(s)||Object.hasOwn(choices,s)&&!['help','clear'].includes(s)){e.preventDefault();input.value='';openTTY(Object.hasOwn(choices,s)?s:'')}else old(e)}
