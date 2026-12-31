@@ -78,6 +78,11 @@ const chatter=(()=>{
   stop()
   if(!text||document.hidden||!el?.isConnected)return
   const p={...(opts.profile||profiles[i])},list=plan(i,text,p,opts.mood||'')
+  // A leading ellipsis must not swallow every rapid pat.
+  if(opts.petting&&!list[0]?.sound){
+   const first=list.findIndex(part=>part.sound)
+   if(first>0)list.splice(0,first)
+  }
   const old=!!opts.old,background=!!opts.background||scope.id==='fists'
   const a=active={old,volume:old?1:background?.27:.5,scope,el,i,p,sources:new Set(),done:opts.done}
   if(opts.listen&&/[？?]$/.test(text)){

@@ -39,7 +39,7 @@ const cabinet=(()=>{
   if(line&&seat!==3&&dlg.open&&dlg.querySelector('.veil').hidden)chatter.speak(dlg,out,+(line[1]==='Kestrel'),line[2])
  }
  function setup(dlg){
-  const cast=arcFaces.cast(dlg,i=>dlg.querySelector(i?'.duo img:last-child':'.duo img'))
+  const cast=arcFaces.cast(dlg,i=>dlg.querySelector(i?'.duo .actorBox:last-child img':'.duo img'))
   crews.set(dlg,{cast})
   const veil=dlg.querySelector('.veil')
   const sync=()=>{if(!veil.hidden)chatter.stop(dlg);cast.sync(document.hidden||!veil.hidden)}

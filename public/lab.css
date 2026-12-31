@@ -17,7 +17,7 @@
 .labCard+.labCard{--ink:#ffa79f}
 .labCard.on{border-color:var(--ink)}
 .labStage{display:grid;grid-template-columns:32% 1fr;align-items:center;gap:10px;min-height:128px;background:radial-gradient(#263649 1px,transparent 1px) 0 0/8px 8px;border-bottom:1px dashed #395064}
-.labStage img{width:100%;height:126px;object-fit:contain;image-rendering:pixelated;align-self:end}
+.labStage .actorBox{width:100%;height:126px;object-fit:contain;image-rendering:pixelated;align-self:end}
 .labStage strong{font:20px Fusion,monospace;color:var(--ink)}
 .labLine{min-height:3em;color:#edf3f9;overflow-wrap:anywhere}
 .meter{display:flex;gap:3px;height:21px;align-items:center;margin:4px 0}
@@ -40,7 +40,7 @@
  .labCards{grid-template-columns:1fr}
  .labCard{padding:8px}
  .labStage{grid-template-columns:84px 1fr;min-height:96px}
- .labStage img{height:96px}
+ .labStage .actorBox{height:96px}
  #voiceLab button{padding:5px}
  .labEnd span{flex-basis:100%}
  .labHead small{font-size:10px}
@@ -50,7 +50,7 @@
 @media(max-width:660px){
  .labCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .labStage{display:flex;flex-direction:column;gap:0;text-align:center}
- .labStage img{align-self:center;width:90%;height:92px}
+ .labStage .actorBox{align-self:center;width:90%;height:92px}
  .labStage>div{width:100%}
  .labLine{min-height:4.3em;font-size:12px}
  .meter{justify-content:center;height:16px;margin:2px 0}

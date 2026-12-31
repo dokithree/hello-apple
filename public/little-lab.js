@@ -55,7 +55,7 @@ function littleLab(session){
  <canvas width="720" height="720" tabindex="0" aria-label="共绘棋盘，方向键移动，空格绘制或擦除"></canvas>
  <div class="lifeTools"><button data-run></button><button data-step>下一代</button><button data-rate></button><button data-save>记一笔</button></div>
  <div class="labTopics">${['画爱心','不动的小屋','飞船相遇','随便玩玩'].map((t,i)=>`<button data-task="${i}">${t}</button>`).join('')}</div>
- </div><aside><div class="lifeStatus"></div><div class="lifeSeats">${['Lumi','Kestrel'].map(n=>`<div><img alt="${n}"><p><b>${n}</b><output></output></p></div>`).join('')}</div>
+ </div><aside><div class="lifeStatus"></div><div class="lifeSeats">${['Lumi','Kestrel'].map(n=>`<div><picture class="actorBox"><img alt="${n}"></picture><p><b>${n}</b><output></output></p></div>`).join('')}</div>
  <div class="lifeNote"><span role="status"></span>点按或涂抹加入共绘，自动暂停。<br>从活格起笔可擦除。</div></aside></div>
  <div class="lifeSheet" hidden><section><strong>实验日记</strong><p>保存在本机 · 最近 6 次观察与 12 篇手记</p><div class="labPages"></div><button data-close>收起日记</button></section></div>`
  document.body.append(d)

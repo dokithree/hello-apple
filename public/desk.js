@@ -92,7 +92,7 @@ function rooftopGames(stage,pair,label,quiet,after){
   if(i==null){scene.caption=label.textContent='';return}
   const who=i?'Kestrel':'Lumi'
   scene.who=label.dataset.who=who;scene.caption=label.textContent=who+'　'+line
-  pictures[i].src=i?'home-k/08.webp':'home-faces/期待.webp'
+  pictures[i].src=i?portraits.idle('home-k/08.webp'):portraits.idle('home-faces/期待.webp')
   chatter.speak(game,label,i,line,{background:true,limit:1350})
  }
  function finishBreak(){
@@ -200,7 +200,7 @@ function rooftopGames(stage,pair,label,quiet,after){
    const i=3-n,words=arcTalk.voice(i,lines[i])
    const who=i?'Kestrel':'Lumi'
    label.dataset.who=who;chatter.stop(game||stage);label.textContent=who+'　'+words
-   pictures[i].src=i?'home-k/08.webp':'home-faces/期待.webp'
+   pictures[i].src=i?portraits.idle('home-k/08.webp'):portraits.idle('home-faces/期待.webp')
    chatter.speak(game||stage,label,i,words,{background:true,limit:i?1450:880,face:pictures[i]})
   }
   pending.n--

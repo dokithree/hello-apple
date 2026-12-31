@@ -161,9 +161,14 @@ nav pre{font:12px/11px Fusion,monospace}
 @keyframes pourDesk{from{opacity:0}40%{opacity:1}to{translate:0 8cqh;opacity:0}}
 
 /* Guest seat stays between the window and the shelves. */
-#studio[data-duo] #portrait{left:19%;width:36%;height:88%;bottom:-1.4cqw}
-#studio #visitor{position:absolute;left:50%;width:28%;height:90%;bottom:0;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
-#tty #studio .guestCup{bottom:0;right:26%;z-index:4;--cell:min(2.9cqw,4cqh);--ink:#ff9685;text-shadow:1px 1px #190807}
+/* Shared visible height. Preserve extra vertical artwork on Kestrel 05/15. */
+#lumiSeat{position:absolute;inset:0;pointer-events:none}
+#studio #portrait{pointer-events:auto}
+#studio[data-duo]{--figure:min(30cqw,80cqh)}
+#studio[data-duo] :is(#portrait,#visitor){position:absolute;transform:translateX(-50%);height:auto;max-height:none;max-width:none;image-rendering:pixelated}
+#studio[data-duo] #portrait{left:36%;width:calc(var(--figure)*392/352);bottom:calc(var(--figure)*-18/352);clip-path:inset(4% 12% 4% 13%)}
+#studio[data-duo] #visitor{left:64%;width:calc(var(--figure)*209/216);bottom:calc(var(--figure)*-1/216)}
+#studio .guestCup{bottom:0;right:26%;z-index:4;--cell:min(2.9cqw,4cqh);--ink:#ff9685;text-shadow:1px 1px #190807}
 #tty #studio .guestCup[hidden]{display:none}
 #tty #studio :is(#portrait,#visitor){cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
 /* Small controls follow the original character artwork. */
@@ -190,12 +195,11 @@ nav pre{font:12px/11px Fusion,monospace}
 .photoKey{right:3%;top:32%;width:10%;height:12%}
 #tty #studio button.greenKey{left:39%;width:22%;top:42%;height:22%;color:#b2fc87;font-size:min(7cqw,11cqh)}
 #tty #studio[data-duo] button.greenKey{left:26%}
-#studio[data-dark] #portrait{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+#studio[data-dark] #lumiSeat{opacity:0;visibility:hidden}
+#studio[data-dark] #portrait{pointer-events:none}
 #desk:has(#studio[data-dark])::after{content:none}
 #studio[data-dark] #visitor{filter:brightness(.56)}
 @media(prefers-reduced-motion:no-preference){
- #studio #portrait{transition:opacity .4s}
- #studio[data-lamp=off]:not([data-dark]) #portrait{opacity:0;transition:opacity .65s 1.7s}
  #studio .greenKey{animation:blinkTime 1.5s steps(1) infinite}
 }
 @media(max-width:760px) and (orientation:portrait){
@@ -203,3 +207,9 @@ nav pre{font:12px/11px Fusion,monospace}
  .bookKey{top:21%;height:14%}
  .photoKey{top:35%;height:14%}
 }
+
+/* The name remains visible without relying on colour. */
+#asideText :is(.fromL,.fromK){max-width:100%;line-height:1.22;overflow-wrap:anywhere;text-wrap:pretty}
+#asideText .fromL{color:#c4e8a3}
+#asideText .fromK{color:#ffaaa1}
+#desk:has([data-duo]) #asideText{font-size:clamp(12px,1.1vw,15px);overflow:auto}

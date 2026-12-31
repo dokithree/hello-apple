@@ -49,7 +49,7 @@ function enterRoom(){
 portraits.warmPets()
 let stopGuess,waiting128
 page.classList.add('room')
-page.innerHTML='<div id="inside"><canvas id="view"></canvas><div class="casement" aria-hidden="true"><i></i><i></i><b></b></div><div id="doorline"><button id="hour" aria-expanded="false" aria-label="查看日期与在家时长"></button><button id="roomFull">全屏</button><button id="roomIdle"></button><button id="outside">回到街上</button></div><button id="lumi" aria-label="和 Lumi 互动"><img src="home-faces/平常.webp" alt="Lumi"></button><button id="kestrel" aria-label="和 Kestrel 互动"><img src="home-k/01.webp" alt="Kestrel"></button><button class="mug" id="greenCup" aria-label="Lumi 的杯子"><i></i></button><button class="mug red" id="redCup" aria-label="Kestrel 的杯子"><i></i></button></div><div id="talk"><div id="say" aria-live="polite"></div><button id="pat">摸摸头</button><button id="chat">聊聊天</button><button id="knock">敲敲门</button></div>'
+page.innerHTML='<div id="inside"><canvas id="view"></canvas><div class="casement" aria-hidden="true"><i></i><i></i><b></b></div><div id="doorline"><button id="hour" aria-expanded="false" aria-label="查看日期与在家时长"></button><button id="roomFull">全屏</button><button id="roomIdle"></button><button id="outside">回到街上</button></div><button id="lumi" aria-label="和 Lumi 互动"><img src="'+ portraits.idle('home-faces/平常.webp') +'" alt="Lumi"></button><button id="kestrel" aria-label="和 Kestrel 互动"><img src="'+ portraits.idle('home-k/01.webp') +'" alt="Kestrel"></button><button class="mug" id="greenCup" aria-label="Lumi 的杯子"><i></i></button><button class="mug red" id="redCup" aria-label="Kestrel 的杯子"><i></i></button></div><div id="talk"><div id="say" aria-live="polite"></div><button id="pat">摸摸头</button><button id="chat">聊聊天</button><button id="knock">敲敲门</button></div>'
 const arrived=Date.now()
 let detailTimer,detail=false
 let turn=0,pokes=0,knocks=0,view=$('#view'),ctx=view.getContext('2d')
@@ -71,21 +71,31 @@ const L='Lumi',K='Kestrel'
 const seats={[L]:$('#lumi'),[K]:$('#kestrel')}
 const room=$('#inside'),pat=$('#pat'),line=$('#say')
 let active=L,taps=0,pats=0,tea=0,lastPoke=-Infinity
-function face(who,mood,level){
+const reactions={[L]:portraits.reaction(),[K]:portraits.reaction()}
+function resting(who){
+ if(part()==='late')return '困倦'
+ return '平常'
+}
+function face(who,mood,level,petting=false){
  if(who===K&&!birds.includes(mood))mood='平常'
  const src=who===L?'home-faces/'+mood+'.webp':'home-k/'+String(birds.indexOf(mood)+1).padStart(2,'0')+'.webp'
- portraits.swap(seats[who].querySelector('img'),src,who+' · '+mood,level)
+ reactions[who].play(seats[who].querySelector('img'),src,who+' · '+mood,level,
+  !celebrating&&level>0?()=>{if(petActor===who)stopPet();face(who,resting(who),0)}:null,petting)
 }
-let petTimer,petActor,petAt
+let petActor,petReply,petFaceAt=-Infinity,petVoiceAt=-Infinity
 function stopPet(){
- clearTimeout(petTimer)
- petActor=null
+ petActor=petReply=null
 }
 function say(who,mood,text,other,level=3){
  stopPet()
+ deliver(who,mood,text,other,level,true,false)
+}
+function deliver(who,mood,text,other,level,animate,petting){
  active=who
- face(who,mood,level)
- if(other)face(who===K?L:K,other,level)
+ if(animate){
+  face(who,mood,level,petting)
+  if(other)face(who===K?L:K,other,level)
+ }
  room.dataset.voice=who
  pat.textContent='摸摸 '+who
  const name=document.createElement('strong')
@@ -94,8 +104,8 @@ function say(who,mood,text,other,level=3){
  words.append(name,arcTalk.voice(who===K,text))
  line.replaceChildren(words)
  const stamp=performance.now()
- if(stamp-lastPoke<270)chatter.stop(room)
- else chatter.speak(room,words,who===K?1:0,words.lastChild.textContent,{background:level===1,face:seats[who],mood,listen:other&&seats[who===L?K:L]})
+ if(!petting&&stamp-lastPoke<270)chatter.stop(room)
+ else chatter.speak(room,words,who===K?1:0,words.lastChild.textContent,{petting,background:level===1,face:animate?seats[who]:null,mood,listen:other&&seats[who===L?K:L]})
  lastPoke=stamp
 }
 const part=()=>{
@@ -321,6 +331,7 @@ roomCleanup=()=>{
  document.removeEventListener('keydown',esc,true)
  citySnow.streetView()
  chatter.stop(room)
+ for(const reaction of Object.values(reactions))reaction.stop()
  stopPet();cancelRoom();cancelAnswer()
  for(const seat of Object.values(seats))portraits.cancel(seat.querySelector("img"))
  document.removeEventListener('visibilitychange',schedule)
@@ -428,18 +439,29 @@ if(!sceneCard)schedule()
 $('#outside').onclick=()=>go(0)
 function pet(who){
  const now=performance.now()
- if(petActor!==who||now-petAt>850)beginPet(who)
- clearTimeout(petTimer)
- petAt=now;petActor=who
- petTimer=setTimeout(()=>{
-  petActor=null
-  for(const actor of [L,K])face(actor,'平常',0)
- },5200)
+ // Only accepted events advance their own clock.
+ const animate=petActor!==who||now-petFaceAt>=350
+ const voice=now-petVoiceAt>=100
+ if(!animate&&!voice)return
+ if(animate){
+  petActor=who
+  petFaceAt=now
+  petReply=nextPet(who)
+ }
+ const [mood,text,other]=petReply
+ if(voice){
+  petVoiceAt=now
+  deliver(who,mood,text,other,3,animate,true)
+ }else{
+  active=who;pat.textContent='摸摸 '+who
+  face(who,mood,3,true)
+  if(other)face(who===K?L:K,other,3)
+ }
 }
-function beginPet(who){
- if(who===L){pokes=0;return say(L,'被摸头','唔……呆毛要被你按下去了。','好可爱')}
+function nextPet(who){
+ if(who===L){pokes=0;return ['被摸头','唔……呆毛要被你按下去了。','好可爱']}
  const replies=[['害羞','……干嘛呀。','憋笑'],['盯','等一下。你手上是不是有东西？'],['红隼落头顶','……我说怎么又重了一点。','开怀笑']]
- say(K,...replies[pats++%replies.length])
+ return replies[pats++%replies.length]
 }
 pat.onclick=()=>pet(active)
 for(const who of [L,K])seats[who].onclick=e=>{
@@ -532,7 +554,7 @@ let lastBeat
 const wishes=[[0,L,'开怀笑','新年快乐！','浅笑'],[3600,K,'浅笑','今年的第一句，被你抢了。','期待'],[7200,L,'憋笑','那第二句呢？','疑惑'],[10500,K,'害羞','……新年快乐。','温柔浅笑']]
 const annual=midnight.attach(room,({show,t,active:was})=>{
  if(!show){
-  if(was){celebrating=false;lastBeat=null;schedule()}
+  if(was){celebrating=false;lastBeat=null;for(const who of [L,K])face(who,resting(who),0);schedule()}
   return
  }
  if(!was){celebrating=true;stopGuess?.();cancelRoom();cancelAnswer()}

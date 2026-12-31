@@ -4,10 +4,48 @@ const portraits=(()=>{
  const latest=new WeakMap()
  const lumi='home-faces/平常.webp',bird='home-k/01.webp'
  const warm=[]
+ const calm=/^home-(?:faces\/(?:平常|温柔浅笑|期待|困倦|认真思考|闭眼满足)|k\/(?:01|02|03|06|08|09|11))\.webp$/
+ function idle(src){return !preferences.motion.matches&&calm.test(src)?'idle/'+src:src}
+ function syncMotion(){
+  for(const img of document.querySelectorAll('img[src^="idle/home-"],img[src^="home-"]')){
+   const src=img.getAttribute('src'),base=src.replace(/^idle\//,'')
+   if(calm.test(base)&&idle(base)!==src)img.src=idle(base)
+  }
+ }
+ preferences.motion.addEventListener('change',syncMotion)
+ // Keep the bytes, never share a playback timeline between separate head pats.
+ const patSrc='home-faces/被摸头.webp'
+ const repeatPat='home-faces/pat-again.webp'
+ const patBytes=new Map()
+ function loadPat(path=patSrc){
+  if(patBytes.has(path))return patBytes.get(path)
+  const request=fetch(path).then(r=>{
+   if(!r.ok)throw Error('portrait')
+   return r.blob()
+  }).catch(()=>{patBytes.delete(path);return null})
+  patBytes.set(path,request)
+  return request
+ }
+ async function decode(next,src,repeat=false){
+  if(src===patSrc&&location.protocol!=='file:'){
+   const data=repeat?await loadPat(repeatPat)||await loadPat():await loadPat()
+   if(data){
+    const url=URL.createObjectURL(data)
+    try{next.src=url;await next.decode();return}
+    catch{}finally{URL.revokeObjectURL(url)}
+   }
+  }
+  next.src=idle(src)
+  try{await next.decode()}catch(err){
+   if(!next.getAttribute('src').startsWith('idle/'))throw err
+   next.src=src;await next.decode()
+  }
+ }
  function preload(src,priority){
   const img=new Image()
   img.fetchPriority=priority
-  img.src=src
+  if(src===patSrc){loadPat();return}
+  img.src=idle(src)
   warm.push(img)
  }
  preload(lumi,'high')
@@ -33,7 +71,7 @@ const portraits=(()=>{
   track.pending=null
   latest.delete(img)
  }
- function swap(old,src,alt,level=2,onShow){
+ function swap(old,src,alt,level=2,onShow,petting=false){
   if(!old)return
   let t=latest.get(old)
   if(!t){
@@ -53,21 +91,22 @@ const portraits=(()=>{
   const now=performance.now(),age=now-t.start
   const [duration,beats]=timing[t.src]||[0,[]]
   const protectedStory=t.level===4&&age<duration
-  if(t.src===src&&age<duration&&(!protectedStory||level===4)){
+  if(t.src===src&&src!==patSrc&&age<duration&&(!protectedStory||level===4)){
    t.level=Math.max(level,t.level)
    onShow?.()
    return
   }
-  const job=t.pending={src,alt,level,onShow}
+  const job=t.pending={src,alt,level,onShow,petting}
   const next=new Image()
   next.id=old.id
-  next.src=src
-  next.decode().then(()=>{
+  // Frame 2 is fully closed. Frame 67 starts opening at 2720 ms.
+  const repeat=petting&&src===patSrc&&t.src===patSrc&&age>=80&&age<2720
+  decode(next,src,repeat).then(()=>{
    if(t.pending!==job||!old.isConnected)return
    const elapsed=performance.now()-t.start
    let wait=0
    if(protectedStory)wait=duration-elapsed
-   else if(job.level<=t.level&&elapsed<duration){
+   else if(!job.petting&&job.level<=t.level&&elapsed<duration){
     const earliest=Math.max(hold(t.src),elapsed)
     const beat=beats.find(ms=>ms>=earliest)
     wait=Math.min(beat??duration,earliest+140)-elapsed
@@ -78,7 +117,8 @@ const portraits=(()=>{
     next.alt=job.alt
     old.replaceWith(next)
     latest.delete(old)
-    latest.set(next,{src,start:performance.now(),level:job.level})
+    latest.set(next,{src,start:performance.now()-(repeat?80:0),level:job.level})
+    if(src===patSrc&&!navigator.connection?.saveData)loadPat(repeatPat)
     job.onShow?.()
     if(job.after){
      const a=job.after
@@ -104,5 +144,51 @@ const portraits=(()=>{
   if(window.requestIdleCallback)window.requestIdleCallback(load)
   else setTimeout(load,800)
  }
- return {swap,cancel,lumi,bird,warmPets}
+ function duration(src){return timing[src]?.[0]||0}
+ // One independent lifetime per actor. A pending decode can outlive its scene.
+ function reaction(){
+  let timer,version=0,until=0,finish
+  function stop(){
+   version++
+   clearTimeout(timer)
+   finish=null
+   until=0
+  }
+  function arm(){
+   clearTimeout(timer)
+   timer=setTimeout(finish,Math.ceil(until-performance.now()))
+  }
+  function play(img,src,alt,level,rest,petting){
+   stop()
+   const ticket=version
+   swap(img,src,alt,level,()=>{
+    if(ticket!==version||!rest)return
+    until=Math.max(until,performance.now()+Math.max(5200,duration(src)+150))
+    finish=()=>{
+     if(ticket!==version)return
+     stop()
+     rest()
+    }
+    arm()
+   },petting)
+  }
+  return {play,stop}
+ }
+ // Ordinary artwork sets the body scale. Extra artwork grows above the baseline.
+ const metrics=Object.freeze({
+  lumi:Object.freeze({width:392,height:392}),
+  kestrel:Object.freeze({width:209,height:222})
+ })
+ for(const [name,{width,height}] of Object.entries(metrics)){
+  document.documentElement.style.setProperty('--portrait-'+name,String(width/height))
+ }
+ // The scene supplies a regular seat and optional headroom limit for fixed canvases.
+ function drawAt(ctx,img,actor,center,bottom,seatWidth,seatHeight,maxHeight=Infinity){
+  const base=metrics[actor]
+  if(!img.naturalWidth||!img.naturalHeight)return
+  const width=Math.min(seatWidth,seatHeight*base.width/base.height,maxHeight*img.naturalWidth/img.naturalHeight)
+  const height=width*img.naturalHeight/img.naturalWidth
+  ctx.drawImage(img,center-width/2,bottom-height,width,height)
+ }
+ return {metrics,drawAt,calm:src=>calm.test(src),idle,swap,cancel,lumi,bird,warmPets,reaction,duration}
 })()

@@ -71,7 +71,7 @@ const living=(()=>{
   }
   room.addEventListener('click',click,true);play();return stop
  }
- function race(d,a){
+ function race(d,a,finish){
   const row=d.querySelector('.choices'),goal=row.querySelector('[data-m="'+a+'"]'),voice=d.querySelector('.voice')
   const left=goal.getBoundingClientRect().left-row.getBoundingClientRect().left+goal.offsetWidth/2
   const timers=[],els=[]
@@ -87,7 +87,7 @@ const living=(()=>{
   later(4500,()=>{voice.textContent='Lumi　明明是你先来的！';els.forEach(e=>e.remove())})
   const img=d.querySelector('img'),src=img.src
   function stop(){timers.forEach(clearTimeout);els.forEach(e=>e.remove());if(img.src.endsWith('/11.webp'))img.src=src;d.removeEventListener('close',stop)}
-  later(5800,stop);d.addEventListener('close',stop);return stop
+  later(5800,()=>{stop();finish?.()});d.addEventListener('close',stop);return stop
  }
  function idle(el){
   if(still()||document.hidden)return
@@ -165,7 +165,7 @@ const living=(()=>{
  g.save();g.beginPath();g.rect(i?400:340,268,60,110);g.clip();g.fillStyle='white'
  for(const x of [387,413]){g.beginPath();g.ellipse(x,331,24,31,0,0,7);g.fill()}
  g.beginPath();g.ellipse(409,291,12,5,-.65,0,7);g.fill();g.restore()
- const im=new Image();im.onload=()=>g.drawImage(im,i?34:444,64,320,320);im.src=i?'home-faces/开怀笑.webp':'home-k/15.webp'
+ const im=new Image();im.onload=()=>portraits.drawAt(g,im,i?'lumi':'kestrel',i?194:604,384,320,320,376);im.src=i?'home-faces/开怀笑.webp':'home-k/15.webp'
  })
  function render(){
  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))

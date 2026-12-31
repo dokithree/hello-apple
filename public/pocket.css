@@ -87,7 +87,7 @@
 #fists.pocket .recap{border-left:0;border-top:1px solid #314459}
 #fists.pocket .match{margin:1% 0}
 #fists.pocket .match b{font-size:calc(8 * var(--u))}
-#fists.pocket .match img{height:calc(25 * var(--u))}
+#fists.pocket .match .actorBox{height:calc(25 * var(--u))}
 #fists.pocket .moves{margin:1% 0 2%}
 #fists.pocket .voice{min-height:3em}
 #fists.pocket .fwrap button{padding:calc(1.1 * var(--u))}
@@ -102,7 +102,7 @@
 #cacheBox.pocket .bxActions button{padding:calc(1 * var(--u))}
 #cacheBox.pocket small{display:none}
 #cacheBox.pocket .bxWatch{margin:3px auto 0;min-height:0}
-#cacheBox.pocket .bxWatch img{width:calc(9 * var(--u));height:calc(11 * var(--u))}
+#cacheBox.pocket .bxWatch .actorBox{width:calc(9 * var(--u));height:calc(11 * var(--u))}
 #cacheBox.pocket .bxWatch>div{font-size:calc(3.2 * var(--u));gap:3px;padding:3px}
 #cacheBox.pocket .bxWatch output{font-size:inherit}
 #cacheBox.pocket:has(aside:not([hidden])) .deck,#lifeLab.hasSheet .deck{display:none}
@@ -116,7 +116,7 @@
 #lifeLab.pocket aside{border:none;padding:1%;gap:2px}
 #lifeLab.pocket .lifeSeats{flex-direction:row;font-size:calc(3.2 * var(--u));gap:2%}
 #lifeLab.pocket .lifeSeats>div{padding:2px}
-#lifeLab.pocket .lifeSeats img{float:left;width:32%;height:calc(13 * var(--u));margin-right:3px}
+#lifeLab.pocket .lifeSeats .actorBox{float:left;width:32%;height:calc(13 * var(--u));margin-right:3px}
 #lifeLab.pocket .lifeSeats p{margin:0;min-height:4em}
 #lifeLab.pocket .lifeNote{font-size:0;line-height:0}
 #lifeLab.pocket .lifeNote span{font:calc(3 * var(--u)) Fusion}

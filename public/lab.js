@@ -10,11 +10,11 @@
  const duet=[[1,'……','11'],[0,'还玩吗？','憋笑'],[1,'再来一局。这是最后一局。以上。','06'],[0,'你上次也是这么说的。','开怀笑']]
  const labels={pitch:'音高',speed:'语速',grain:'颗粒',density:'密度'}
  const names=['Lumi','Kestrel']
- const path=(i,id)=>(i?'home-k/':'home-faces/')+id+'.webp'
+ const path=(i,id)=>portraits.idle((i?'home-k/':'home-faces/')+id+'.webp')
  lab.innerHTML=`<div class="labHead"><div><small>APPLE / VOICE LAB &nbsp; 02</small><h2>电子语音实验室</h2></div><button id="labExit">返回 ×</button></div>
  <div id="labScenes">${presets.map(([t],n)=>'<button data-scene="'+n+'">'+t+'</button>').join('')}</div>
  <div class="labCards">${names.map((name,i)=>`<section class="labCard">
- <div class="labStage"><img src="${path(i,presets[0][2+i])}" alt="${name}"><div><strong>${name}</strong><div class="meter" aria-hidden="true">${'<b></b>'.repeat(13)}</div><div class="labLine"></div></div></div>
+ <div class="labStage"><picture class="actorBox"><img src="${path(i,presets[0][2+i])}" alt="${name}"></picture><div><strong>${name}</strong><div class="meter" aria-hidden="true">${'<b></b>'.repeat(13)}</div><div class="labLine"></div></div></div>
  <div class="labTones">${chatter.colors[i].map(([tone],j)=>'<button data-tone="'+j+'">'+tone+'</button>').join('')}</div>
  ${Object.entries(labels).map(([k,t])=>`<label>${t}<input aria-label="${name} ${t}" type="range" data-param="${k}" min="${chatter.ranges[k][0]}" max="${chatter.ranges[k][1]}"><output></output></label>`).join('')}
  <button class="solo">▶ 试听 ${name}</button></section>`).join('')}</div>

@@ -23,7 +23,7 @@ html:has(#merge){overflow:hidden;overscroll-behavior:none}
 #merge aside{width:32%;background:radial-gradient(ellipse at center,#30241b77,transparent 70%)}
 #merge .seat{color:#b5e68c;font-size:16px}
 #merge .duo{display:flex;height:min(24dvh,175px);border-bottom:2px solid #967442;margin:18px 0}
-#merge img{width:50%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+#merge .actorBox{width:50%;height:100%;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
 #merge output{display:block;height:5em;line-height:1.5}
 #merge .veil{position:absolute;inset:0;background:#030710ce;display:grid;place-items:center}
 #merge .veil div{background:#111b28;border:1px solid #597086;padding:20px;display:grid;text-align:center;gap:8px}
@@ -69,3 +69,15 @@ html:has(#merge){overflow:hidden;overscroll-behavior:none}
 #merge .picker small{color:#98a9be}
 #merge .matrix .impact{background:#ab393f;color:#fff;box-shadow:inset 0 0 0 2px #ffcd8d}
 @media(max-height:420px){#merge .picker div{gap:2px;padding:6px}#merge .picker button{min-height:32px;padding:4px 10px}}
+
+/* Seat sizes belong to the scene. Body ratios come from portraits.js. */
+.actorBox,.deskFace{container-type:size;overflow:visible}
+.actorBox{position:relative;display:block}
+.actorBox>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:inherit;image-rendering:pixelated}
+.actorBox>img[src*="home-faces/"]{
+ width:min(100cqw,calc(100cqh * var(--portrait-lumi)));margin-inline:auto
+}
+.actorBox>img[src*="home-k/"],.deskFace>img[src*="home-k/"]{
+ position:absolute;inset:auto auto 0 50%;translate:-50% 0;
+ width:min(100cqw,calc(100cqh * var(--portrait-kestrel)));height:auto;max-width:none;max-height:none
+}

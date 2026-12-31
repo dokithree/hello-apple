@@ -15,7 +15,7 @@ function startGame(){
  <section><article><div class="scores"><span></span><b></b></div>
  ${echoScene()}
  <div class="echoBar"><span></span><button data-begin>▶ 开始</button></div></article>
- <aside><div class="seat">● 观战席</div><div class="duo"><img alt="Lumi" src="home-faces/期待.webp"><img alt="Kestrel" src="home-k/01.webp"></div><output></output></aside></section>
+ <aside><div class="seat">● 观战席</div><div class="duo"><picture class="actorBox"><img alt="Lumi" src="${portraits.idle('home-faces/期待.webp')}"></picture><picture class="actorBox"><img alt="Kestrel" src="${portraits.idle('home-k/01.webp')}"></picture></div><output></output></aside></section>
  <div class="veil" hidden><div><strong>已暂停</strong><small>继续时会重播本轮灯光</small><button data-resume>继续游戏</button><button data-new>重新开始</button><button data-back>返回游戏机</button></div></div>`
  document.body.append(dlg)
  const q=s=>dlg.querySelector(s),cells=[...q('.echoGrid').children],begin=q('[data-begin]'),line=q('.echoLine'),bar=q('.echoBar span'),veil=q('.veil')

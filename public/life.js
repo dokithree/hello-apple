@@ -62,8 +62,8 @@ function open(){
  <div class="lifeTools"><button data-act="back">↶ 回退</button><button data-act="run">▶ 开始</button><button data-act="step">下一代</button><button data-act="speed"></button>
  <button data-act="rand">随机</button><button data-act="book">图鉴</button><button data-act="reset">重置</button><button data-act="set">设置</button></div></div>
  <aside><div class="lifeStatus"></div><div class="lifeSeats">
- <div><img alt="Lumi"><p><b>Lumi</b><output></output></p></div>
- <div><img alt="Kestrel"><p><b>Kestrel</b><output></output></p></div></div>
+ <div><picture class="actorBox"><img alt="Lumi"></picture><p><b>Lumi</b><output></output></p></div>
+ <div><picture class="actorBox"><img alt="Kestrel"></picture><p><b>Kestrel</b><output></output></p></div></div>
  <div class="lifeNote"><span role="status"></span>涂抹时暂停 · 从活格起笔擦除</div></aside></div><div class="lifeSheet" hidden></div>`
  document.body.append(d)
  const q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)],board=q('canvas'),sheet=q('.lifeSheet'),stats=all('.lifeData span'),[L,K]=all('.lifeSeats>div')

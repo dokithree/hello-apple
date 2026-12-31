@@ -35,7 +35,7 @@ function open(){
  dlg.innerHTML=`<header><button id="exitBox">‹ 游戏机</button><strong>缓存搬运</strong><button id="mapBox">选关 ▦</button></header>
  <section><div class="bxTitle"></div><div class="bxBoard"></div><div class="bxStats"></div>
  <div class="bxActions"><button>↶ 撤销</button><button>重开</button><button>提示</button></div>
- <div class="bxNote" aria-live="polite"></div><div class="bxWatch"><div class="bxL"><img alt="Lumi"><div><strong>Lumi</strong><output></output></div></div><div class="bxK"><img alt="Kestrel"><div><strong>Kestrel</strong><output></output></div></div></div>
+ <div class="bxNote" aria-live="polite"></div><div class="bxWatch"><div class="bxL"><picture class="actorBox"><img alt="Lumi"></picture><div><strong>Lumi</strong><output></output></div></div><div class="bxK"><picture class="actorBox"><img alt="Kestrel"></picture><div><strong>Kestrel</strong><output></output></div></div></div>
  <small>点空地走路 · 点相邻箱子推一步 · 点远箱选方向<br>方向键 / WASD 移动　Z 撤销　R 重开</small></section><aside hidden></aside>`
  const q=s=>dlg.querySelector(s),board=q('.bxBoard'),menu=q('aside'),note=q('.bxNote'),[undo,restart,hint]=dlg.querySelectorAll('.bxActions button')
  let db=read(),n,p,b,w,h,floor,goals,par,history,steps,push,sel,won,tier,streak=0

@@ -23,7 +23,7 @@ function openMerge(){
  <div class="board" tabindex="0" aria-label="点按棋盘上下左右区域移动">
  <div class="tiles"></div><div class="hint"><i>←</i><i>↑</i><i>→</i><i>↓</i></div></div>
  <div class="tip">点按棋盘上下左右区域移动</div></article>
- <aside><div class="seat">● 观战席</div><div class="duo"><img alt="Lumi" src="home-faces/平常.webp"><img alt="Kestrel" src="home-k/01.webp"></div><output>合成两个相同的数字，试着抵达 2048。</output></aside></section>
+ <aside><div class="seat">● 观战席</div><div class="duo"><picture class="actorBox"><img alt="Lumi" src="${portraits.idle('home-faces/平常.webp')}"></picture><picture class="actorBox"><img alt="Kestrel" src="${portraits.idle('home-k/01.webp')}"></picture></div><output>合成两个相同的数字，试着抵达 2048。</output></aside></section>
  <div class="veil" hidden><div><strong></strong><button data-resume>继续游戏</button><button data-new>重新开始</button><button data-back>返回游戏机</button></div></div>`
  document.body.append(dlg)
  const q=s=>dlg.querySelector(s),field=q('.board'),tiles=q('.tiles'),veil=q('.veil'),key='apple.merge.1'

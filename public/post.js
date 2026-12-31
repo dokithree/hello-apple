@@ -42,12 +42,13 @@ const postOffice=(()=>{
  }
  function note(t){const a=document.createElement('p');a.textContent=t;d.append(a);return a}
  function bar(){const a=document.createElement('div');a.className='bar127';d.append(a);return a}
- function actors(){d.insertAdjacentHTML('beforeend','<div class="faces127"><img alt="Lumi" src="home-faces/期待.webp"><img alt="Kestrel" src="home-k/08.webp"></div>')}
+ function actors(){d.insertAdjacentHTML('beforeend','<div class="faces127"><img alt="Lumi" src="'+portraits.idle('home-faces/期待.webp')+'"><img alt="Kestrel" src="'+portraits.idle('home-k/08.webp')+'"></div>')}
  function board(){
  record();open('街角公告栏　/　Hello, Apple!')
  const a=bar();btn(a,'写明信片',()=>card());btn(a,'相册',album);btn(a,'来访记录',visits)
  if(anniversary())btn(d,'❄ 第一片积雪 · 周年纪念',birthday)
- note('第一本 × GPT　·　'+window.applePostLog.at(-1)[0]+'\n'+window.applePostLog.at(-1)[2])
+ const [date,author,event]=window.applePostLog.at(-1)
+ note(author+'　·　'+date+'\n'+event)
  const bird=read('apple.bird126')
  note('Lumi　·　窗边便签\n'+(bird?'Kestrel 说照片不许公开，所以我只放在绘图馆里。':winter.now.rate&&!winter.now.rain?'今天的雪很好看。可以多看一会儿。':'天台的风把便签吹到了这里。'))
  const h=now().getHours()
@@ -138,7 +139,7 @@ const postOffice=(()=>{
  const stage=document.createElement('section');stage.className='nostalgia lamp130'
  status.before(stage)
  stage.innerHTML=`<div class="timber"></div><div class="garland">✧　·　✦　2027　✦　·　✧</div>
- <img class="pastL" src="home-faces/期待.webp" alt="Lumi"><img class="pastK" src="home-k/08.webp" alt="Kestrel">
+ <img class="pastL" src="${portraits.idle('home-faces/期待.webp')}" alt="Lumi"><img class="pastK" src="${portraits.idle('home-k/08.webp')}" alt="Kestrel">
  <button class="lamp" aria-label="台灯"></button><button class="tea" aria-label="绿色热饮"></button><button class="berry" aria-label="红色热饮"></button>
  <button class="oldPad" aria-label="旧掌机"><img src="roof-pad.svg" alt=""></button>
  <button class="paper130"><svg viewBox="0 0 340 68" role="img" aria-label="两人合画的纸桥">
@@ -314,7 +315,7 @@ const postOffice=(()=>{
  ctx.save();ctx.translate(838,119);ctx.rotate(-.09);ctx.fillStyle='#101f31';ctx.fillRect(-5,-6,119,24);ctx.fillStyle='#ffe8ae';ctx.font='14px Fusion,monospace';ctx.fillText(data.place+' '+data.date.split(' ')[0],0,11,110);ctx.restore()
  }
  if(portrait&&photo){ctx.fillStyle='white';ctx.font='32px monospace';ctx.fillText('↖',680,460)}
- if(portrait)pair.forEach((im,i)=>ctx.drawImage(im,455+i*235,245,240,240))
+ if(portrait)pair.forEach((im,i)=>portraits.drawAt(ctx,im,i?'kestrel':'lumi',575+i*235,485,240,240))
  ctx.fillStyle='#081526dd';ctx.fillRect(0,484,960,56);ctx.fillStyle='#ffe4a6'
  }
  ctx.font='24px Fusion,monospace';ctx.fillText('Hello, Apple!　·　'+data.date,30,back?50:520);ctx.fillText(data.star+' '+data.weather,790,back?50:520)

@@ -22,7 +22,7 @@
 .lifeStatus{color:#eec687;text-align:center}
 .lifeSeats{display:flex;flex-direction:column;gap:14px}
 .lifeSeats>div{flex:1;min-width:0;border-top:1px dashed #374557;padding-top:7px}
-.lifeSeats img{display:block;width:100%;height:clamp(60px,14dvh,144px);object-fit:contain;image-rendering:pixelated}
+.lifeSeats .actorBox{display:block;width:100%;height:clamp(60px,14dvh,144px);object-fit:contain;image-rendering:pixelated}
 .lifeSeats p{margin:4px 0;min-height:4.4em}
 .lifeSeats b{display:block;color:#acdcff;font-weight:400}
 .lifeSeats div+div b{color:#ffa095}
@@ -46,7 +46,7 @@
 #lifeLab aside{border:0;border-top:1px solid #304457;padding:5px 9px;gap:4px}
 .lifeSeats{flex-direction:row;gap:9px;font-size:14px}
 .lifeSeats>div{padding-top:4px}
-.lifeSeats img{float:left;width:35%;height:62px;margin-right:5px}
+.lifeSeats .actorBox{float:left;width:35%;height:62px;margin-right:5px}
 .lifeSeats p{margin:0}
 
 
@@ -61,7 +61,7 @@ html:has(#lifeLab[open]){overflow:hidden}
 #lifeLab.hasSheet>:is(header,.lifeRoot){visibility:hidden}
 #lifeLab .lifeSheet{align-items:safe center}
 @media(min-width:741px) and (max-height:640px){
- #lifeLab .lifeSeats img{height:60px;width:36%;float:left;margin-right:6px}
+ #lifeLab .lifeSeats .actorBox{height:60px;width:36%;float:left;margin-right:6px}
  #lifeLab aside{font-size:15px}
  #lifeLab .lifeSeats p{min-height:5.8em}
 }
@@ -80,6 +80,6 @@ html:has(#lifeLab[open]){overflow:hidden}
 @media(max-width:740px){
  #lifeLab.littleLab .lifeWorld canvas{width:min(100%,max(228px,94dvh - 356px))}
  #lifeLab.littleLab .labTopics button{font-size:13px}
- #lifeLab.littleLab .lifeSeats img{height:54px}
+ #lifeLab.littleLab .lifeSeats .actorBox{height:54px}
  #lifeLab.littleLab .lifeSeats p{min-height:5em}
 }

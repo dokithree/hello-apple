@@ -32,7 +32,7 @@ function duelTV(fist,session,bridge){
  dlg.innerHTML=`<header><button data-back>‹ 游戏机</button><strong>${fist?'猜拳':'井字棋'} · 观战</strong><button data-more>菜单</button></header>
  <section class="tvScreen"><div class="tvStage">
  <div class="tvSignal"><span></span>${arcDay.button}<span>${fist?'抢五 · 平局不计分':'三子连线 · 轮换先手'}</span></div>
- <div class="tvArena">${names.map((n,i)=>`<div class="tvSeat"><img alt="${n}" src="${i?'home-k/06':'home-faces/期待'}.webp"><div>${n} <b></b></div></div>`).join('')}<div class="tvField"></div></div>
+ <div class="tvArena">${names.map((n,i)=>`<div class="tvSeat"><picture class="actorBox"><img alt="${n}" src="${portraits.idle(i?'home-k/06.webp':'home-faces/期待.webp')}"></picture><div>${n} <b></b></div></div>`).join('')}<div class="tvField"></div></div>
  <div class="tvResult" aria-live="polite"></div>
  <div class="tvTalk"><div><b>Lumi</b> <span></span></div><div><b>Kestrel</b> <span></span></div></div>
  </div><div class="tvNotes"><div class="tvTabs"><button data-log>对局记录</button><button data-why>查看思考</button></div><div class="tvFork"><button data-take></button>${fist?'<button data-k>接管 Kestrel</button>':''}<button data-return hidden>返回原局</button></div><div class="tvList"  tabindex="0"></div></div>

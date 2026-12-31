@@ -40,7 +40,7 @@ const arcFaces=(()=>{
     moves[i]?.cancel()
     moves[i]=el.animate([{translate:'0 0'},{translate:dx+'px '+dy+'px',offset:.42},{translate:'0 0'}],{duration:gesture==='lean'?490:350,easing:'ease-in-out'})
    }
-   if(img.getAttribute('src')===src){
+   if(img.getAttribute('src')===portraits.idle(src)){
     portraits.cancel(img);ready()
    }else portraits.swap(img,src,names[i],3,ready)
   }
@@ -53,7 +53,7 @@ const arcFaces=(()=>{
     clock=null;const run=action;action=null;run?.()
    },left)
   }
-  function later(ms,fn){left=ms;action=fn;arm()}
+  function later(ms,fn){clearTimeout(clock);clock=null;left=ms;action=fn;arm()}
   function sync(on){
    if(on===held)return
    held=on
@@ -75,7 +75,12 @@ const arcFaces=(()=>{
    if(quick||seat){
     faces.forEach((id,i)=>{if(!seat||seat===i+1)pose(i,id,'',true)})
     poses=null
+    later(Math.max(4250,...faces.map((v,i)=>portraits.duration(path(i,v))+200)),()=>settle(faces,seat))
    }
+  }
+  function settle(p,seat){
+   if((!seat||seat===1)&&!portraits.calm(path(0,p[0])))pose(0,'温柔浅笑')
+   if((!seat||seat===2)&&!portraits.calm(path(1,p[1])))pose(1,'01')
   }
   function turn(i,final){
    if(!poses)return
@@ -88,9 +93,8 @@ const arcFaces=(()=>{
     const glance=stage===1&&listener!=='15'&&listener!=='13'
     pose(j,listener,glance?'lean':'')
     // Let intense reactions finish, then return to watching the board.
-    if(final&&!short)later(p[1]==='15'?5500:4250,()=>{
-     if(['开怀笑','鼓脸生气','憋笑','害羞'].includes(p[0]))pose(0,'温柔浅笑')
-     if(['05','07','10','13','14','15'].includes(p[1]))pose(1,'01')
+    if(final)later(Math.max(4250,portraits.duration(path(0,p[0]))+200,portraits.duration(path(1,p[1]))+200),()=>{
+     settle(p)
     })
    }
    if(short)respond()
@@ -102,7 +106,7 @@ const arcFaces=(()=>{
    const [i,id,motion]=[[0,'温柔浅笑','lean'],[1,'03','nod'],[0,'憋笑',''],[1,'08','lean']][habit++%4]
    const old=wanted[i]
    pose(i,id,motion)
-   later(2100,()=>pose(i,old||(i?'01':'平常')))
+   later(Math.max(2100,portraits.duration(path(i,id))+150),()=>pose(i,old||(i?'01':'平常')))
   }
   return {begin,turn,sync,clear,idle}
  }

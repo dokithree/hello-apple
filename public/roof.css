@@ -82,9 +82,11 @@
 }
 @media(max-width:760px){#scene:has(.midnight){height:clamp(535px,73svh,780px)}}
 @media(prefers-reduced-motion:reduce){.midnight *{animation:none!important;transition:none!important}}
-.midnight .yearPair button:first-child img{transform:translateY(4.8%)}
-.midnight .yearPair button:nth-child(2) img{transform:translateY(1%)}
-.midnight .yearPair{overflow:hidden}
+.midnight .yearPair button:first-child img{width:min(var(--seat),calc(var(--seat) * var(--portrait-lumi)));height:auto;transform:translateY(4.8%)}
+.midnight .yearPair button:nth-child(2) img{position:absolute;left:50%;bottom:-1%;translate:-50% 0;width:calc(100% * var(--portrait-kestrel));height:auto;max-height:none}
+/* Keep the desk edge, allow the bird above the regular portrait. */
+.midnight .yearPair{--seat:var(--size);clip-path:inset(-60% -5% -2px)}
+.midnight .yearPair button:nth-child(2){width:var(--seat);height:var(--seat);overflow:visible;position:relative}
 #page .roofKeys button[hidden]{display:none!important}
 #page .roofSlot .docked .deck{display:none!important}
 #page .roofSlot .docked .tvGrid button{font-size:15cqw!important}
@@ -92,7 +94,8 @@
 #page .roofSlot .docked .trialBoard[data-solo] button{padding:0}
 @container roof (aspect-ratio < 1.38){
  .midnight .booth{inset:10% 3% calc(17% + min(24cqw,26cqh)) 3%}
- .midnight .yearPair img{width:min(24cqw,26cqh);height:min(24cqw,26cqh)}
+ .midnight .yearPair{--seat:min(24cqw,26cqh)}
+ .midnight .yearPair img{width:var(--seat);height:var(--seat)}
  .midnight.playing .roofKeys{top:100%;max-height:27cqh;overflow:auto;justify-content:center}
  #page .booth .roofKeys button{padding:.3em;min-height:30px}
  .midnight .roofSlot{--unit:min(43cqw,57cqh)}

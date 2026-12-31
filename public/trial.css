@@ -84,7 +84,7 @@
 .pairLane .trialBoard{width:min(94%,max(150px,calc(97dvh - 365px)));margin:4px auto;touch-action:pan-y}
 .pairMove{color:#acc1d5;text-align:center;font-size:14px;padding:3px;min-height:1.6em}
 .pairChat{display:flex;align-items:center;gap:8px;padding:5px 9px;min-height:82px;background:var(--shade);font-size:16px;line-height:1.4}
-.pairChat img{width:24%;max-width:84px;aspect-ratio:1;image-rendering:pixelated;object-fit:contain}
+.pairChat .actorBox{width:24%;max-width:84px;aspect-ratio:1;image-rendering:pixelated;object-fit:contain}
 .pairLane:first-child .pairChat{flex-direction:row-reverse}
 .pairChat span{flex:1;text-wrap:pretty}
 .paired .trialKeys{margin-top:6px}
@@ -95,7 +95,7 @@
  .pairName span{font-size:12px;display:block}
  .pairMove{font-size:12px;min-height:2.8em;line-height:1.3;display:grid;align-items:center}
  .pairChat,.pairLane:first-child .pairChat{flex-direction:column;gap:3px;font-size:14px;min-height:130px;padding:6px;text-align:center}
- .pairChat img{width:68px}
+ .pairChat .actorBox{width:68px}
  .pairLane .trialBoard{gap:1px;width:98%}
  .pairLane .trialBox{gap:2px}
  .paired .trialAside{gap:4px 8px}
@@ -106,7 +106,7 @@
 @media(orientation:landscape) and (max-height:520px){
  .paired .trialTop{min-height:25px;font-size:13px}
  .pairChat,.pairLane:first-child .pairChat{min-height:44px;padding:3px 6px;font-size:13px;flex-direction:row;text-align:left}
- .pairChat img{width:40px}
+ .pairChat .actorBox{width:40px}
  .pairLane .trialBoard{width:clamp(108px,calc(97dvh - 240px),45vw);margin:0 auto}
  .pairName{padding:1px 4px;font-size:13px;display:flex}
  .pairName span,.pairMove{font-size:12px;min-height:0}

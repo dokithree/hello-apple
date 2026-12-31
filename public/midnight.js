@@ -114,7 +114,7 @@ const midnight=(()=>{
   <div class="turnYear" hidden><strong></strong><span></span></div>
   <div class="replayControls" hidden><button data-stop>结束回放</button></div>
   <dialog class="letter"><header>✉　寄给明年<button aria-label="关闭愿望">×</button></header><textarea rows="4" maxlength="120" aria-label="给明年的愿望" placeholder="明年的这个时候……"></textarea><div><span>只保存在本机浏览器</span><output></output></div><footer><button data-delete>删除</button><button data-send>寄给明年 ›</button></footer></dialog>
-  <div class="yearPair"><button aria-label="和 Lumi 说话"><img src="home-faces/期待.webp" alt="Lumi"></button><button aria-label="和 Kestrel 说话"><img src="home-k/08.webp" alt="Kestrel"></button><i aria-hidden="true" class="miniPad"></i></div>
+  <div class="yearPair"><button aria-label="和 Lumi 说话"><img src="${portraits.idle('home-faces/期待.webp')}" alt="Lumi"></button><button aria-label="和 Kestrel 说话"><img src="${portraits.idle('home-k/08.webp')}" alt="Kestrel"></button><i aria-hidden="true" class="miniPad"></i></div>
   <small class="roofSpeech" aria-live="polite"></small><div class="skyInk" aria-hidden="true"></div>`
   const q=s=>stage.querySelector(s)
   const stars=q('.sparks'),title=q('.yearLine'),digits=q('.digits'),welcome=q('.welcome'),pair=q('.yearPair'),label=q('.roofSpeech')
@@ -200,7 +200,7 @@ const midnight=(()=>{
    chatter.speak(q('.booth[inert] dialog[open]')||stage,label,k?1:0,words,{face:faces[k?1:0],mood,background:true})
   }
   function reset(){
-   faces[0].src='home-faces/期待.webp';faces[1].src='home-k/08.webp'
+   faces[0].src=portraits.idle('home-faces/期待.webp');faces[1].src=portraits.idle('home-k/08.webp')
    label.textContent='';delete label.dataset.who
   }
   function exchange(k,a,b){
@@ -451,8 +451,8 @@ const midnight=(()=>{
       tap(.72)
       const scope=q('.booth[inert] dialog[open]')||stage
       chatter.speak(scope,label,n%2,'零一二三四五六七八九十'[n],{background:true,limit:540})
-      faces[0].src='home-faces/'+(n%2?'期待':'温柔浅笑')+'.webp'
-      faces[1].src='home-k/'+(n%2?'08':'06')+'.webp'
+      faces[0].src=portraits.idle('home-faces/'+(n%2?'期待':'温柔浅笑')+'.webp')
+      faces[1].src=portraits.idle('home-k/'+(n%2?'08':'06')+'.webp')
      }
     }
     roofSample=held&&!zero&&!blocked?{now,mono}:null

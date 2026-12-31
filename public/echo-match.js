@@ -31,7 +31,7 @@ function echoMatch(session){
  d.innerHTML=`<header><button data-exit>‹ 游戏机</button><strong>窗灯回声 · 同场挑战</strong><button data-new>换一局</button></header>
  <div class="trialPlay"><div class="trialTop"><span></span>${arcDay.button}<small></small></div>
  <div class="pairStage">${names.slice(0,2).map(name=>`<div class="pairLane"><div class="pairName"><b>${name}</b><span></span></div>
- ${echoScene()}<div class="pairMove"></div><div class="pairChat"><img alt=""><span></span></div></div>`).join('')}</div>
+ ${echoScene()}<div class="pairMove"></div><div class="pairChat"><picture class="actorBox"><img alt=""></picture><span></span></div></div>`).join('')}</div>
  <div class="echoSolo" hidden>${echoScene()}<div class="trialNote" aria-live="polite"></div></div>
  <div class="trialKeys" data-tv><button data-run></button><button data-step>单步</button><button data-speed></button><button data-replay>重播</button></div>
  <div class="trialKeys" data-person hidden><button data-pause>暂停</button><button data-return>回到观战</button></div></div>

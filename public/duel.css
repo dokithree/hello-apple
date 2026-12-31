@@ -16,7 +16,7 @@
 .tvSeat{min-width:0;align-self:end;color:var(--mint);border-bottom:2px solid #44546b}
 .tvSeat:nth-child(2){grid-column:3;color:var(--rose)}
 .tvSeat.tvOn{border-color:currentColor}
-.tvSeat img{width:100%;height:33cqw;display:block;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.tvSeat .actorBox{width:100%;height:33cqw;display:block;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
 .tvSeat>div{background:#09101c;padding:0 5%;font:4cqw Fusion}
 .tvSeat b{font:6cqw Fusion}
 .tvField{grid-area:1/2;display:grid;align-items:center;padding:0 5%;aspect-ratio:1;width:100%;box-sizing:border-box}

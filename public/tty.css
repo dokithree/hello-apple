@@ -145,3 +145,16 @@
 #tty #cmds button{overflow-wrap:anywhere}
 #tty #cmds button span{flex-shrink:0}
 @media(max-width:600px){#tty #filters button{font-size:clamp(11px,3.6vw,14px)}}
+
+/* Keep the room, prompt and log stationary while candidates change. */
+#tty form{position:relative;overflow:visible}
+#ttyPicks:not([hidden]){display:flex;gap:4px;position:absolute;bottom:100%;inset-inline:0;z-index:12;background:#091119;border-block:1px solid #344451;padding:3px 7px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tty #ttyPicks button{flex:none;min-height:38px;white-space:nowrap;font-size:14px;color:#c3d3e0;padding:4px 10px;border:1px solid #2b404d;background:#101e28}
+#tty #ttyPicks button:is(:hover,:focus-visible,.current){color:var(--lime);border-color:#87aa6b;background:#131e18}
+#tty #cmds code{min-width:0;font:inherit;color:inherit;overflow-wrap:anywhere;white-space:normal}
+#tty #cmds button span{max-width:43%;white-space:normal;text-align:right;overflow-wrap:anywhere;line-height:1.35}
+#tty :is(#filters,#cmds) button:focus-visible{outline:1px solid var(--lime);outline-offset:-2px}
+#tty #log .reply{max-width:100%;overflow-wrap:anywhere}
+#tty #log .processes .reply{max-width:none;overflow-wrap:normal}
+#ttyPicks{scrollbar-color:#425766 #091119}
+@media(max-width:480px){#tty #ttyPicks button{padding-inline:7px;font-size:13px}}

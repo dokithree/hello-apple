@@ -95,7 +95,7 @@ const rps=(()=>{
   dlg.innerHTML=`<header><button data-back>‹ 游戏机</button><strong>猜拳</strong><span>先得 5 分</span></header>
   <div class="fwrap"><div class="duel">
   <div class="rivals"><button>Lumi</button><button>Kestrel</button></div>
-  <div class="match"><div>你<b></b></div><img alt=""><div><span></span><b></b></div></div>
+  <div class="match"><div>你<b></b></div><picture class="actorBox"><img alt=""></picture><div><span></span><b></b></div></div>
   <div class="voice"></div><div class="moves"></div>
   <div class="choices">${[0,2,1].map(i=>'<button data-m="'+i+'">'+icon(i)+hands[i]+'</button>').join('')}</div>
   <button class="again" hidden>再来一场</button>
@@ -108,7 +108,15 @@ const rps=(()=>{
   const log=[],pct=n=>Math.round(n*100)+'%'
   let rival=0,user,opp,lock,over,busy,timer
   const name=()=>rival?'Kestrel':'Lumi'
-  function face(l,id){q('img').alt=name();q('img').src=rival?'home-k/'+id+'.webp':'home-faces/'+l+'.webp'}
+  let faceTimer
+  function face(l,id){
+   clearTimeout(faceTimer)
+   const img=q('img'),src=rival?'home-k/'+id+'.webp':'home-faces/'+l+'.webp'
+   img.alt=name();img.src=portraits.idle(src)
+   if(!portraits.calm(src))faceTimer=setTimeout(()=>{
+    if(dlg.open&&img.getAttribute('src')===src)face('期待','06')
+   },Math.max(5200,portraits.duration(src)+200))
+  }
   function speak(t){
    const el=q('.voice'),i=+!!rival
    el.textContent=arcTalk.voice(i,t)
@@ -192,7 +200,7 @@ const rps=(()=>{
     speak(rival?(conf>60?'我需要重新评估你的策略。':db>60?'你在故意误导我。':['平局。继续。','这次是我低估你了。','预测命中。'][result]):['咦，想到一起去了！','你是不是故意让我记住的呀？','我好像找到规律了！'][result])
     if(predicted>=0){speak(a!==predicted?(rival?'样本已被污染。以上。':'哈哈，猜错啦！'):(rival?'预测正确。以上。':'还真被她猜到了！'));predicted=-1}
     else if(i>=2&&log[i-1].a===a&&log[i-2].a===a&&log[i-3]?.a!==a){
-     predicted=a;stopRace=living.race(dlg,a);q('.voice').textContent='Lumi　他是不是又要出'+hands[a]+'了？'
+     predicted=a;stopRace=living.race(dlg,a,()=>face('期待','06'));q('.voice').textContent='Lumi　他是不是又要出'+hands[a]+'了？'
     }
     timer=setTimeout(()=>{prepare();busy=false},490)
    },210)
@@ -202,7 +210,7 @@ const rps=(()=>{
   q('.again').onclick=()=>reset(rival)
   q('.inspect').onclick=()=>inspect(log.length-1)
   q('.dismiss').onclick=()=>{q('.thought').hidden=true;q('.inspect').focus()}
-  function leave(){clearTimeout(timer);dlg.close();dlg.remove()}
+  function leave(){clearTimeout(faceTimer);clearTimeout(timer);dlg.close();dlg.remove()}
   q('[data-back]').onclick=leave
   dlg.oncancel=e=>{e.preventDefault();if(!q('.thought').hidden)q('.dismiss').click();else leave()}
   dlg.onkeydown=e=>{e.stopPropagation();if(!e.repeat&&/^[123]$/.test(e.key))play([0,2,1][e.key-1])}

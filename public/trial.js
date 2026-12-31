@@ -224,7 +224,7 @@ function openTrial(id,session){
  <div class="pairName"><b>${name}</b><span></span></div>
  <div class="trialBoard" role="img" aria-label="${name} 的${title}棋盘"></div>
  <div class="pairMove"></div>
- <div class="pairChat"><img alt=""><span></span></div>
+ <div class="pairChat"><picture class="actorBox"><img alt=""></picture><span></span></div>
  </div>`).join('')}</div>
  <div class="trialNote"></div>
  <div class="trialKeys" data-watch><button data-run></button><button data-step>单步</button><button data-rate></button><button data-replay>重播</button></div>
@@ -232,7 +232,7 @@ function openTrial(id,session){
  <button data-rest hidden>暂停</button>
  </div>
  <div class="trialAside">
- <div class="trialSeats">${names.slice(0,2).map((name,i)=>`<button data-seat="${i}"><img alt="" src="${i?'home-k/06':'home-faces/期待'}.webp"><span>${name}<small></small></span></button>`).join('')}</div>
+ <div class="trialSeats">${names.slice(0,2).map((name,i)=>`<button data-seat="${i}"><img alt="" src="${portraits.idle(i?'home-k/06.webp':'home-faces/期待.webp')}"><span>${name}<small></small></span></button>`).join('')}</div>
  <div class="trialLine"></div><div class="trialRank" aria-live="polite"></div>
  <div class="trialRule">${rule}</div>
  <div class="trialActions"><button data-join>挑战同一局</button><button data-return hidden>回到观战</button></div>

@@ -24,7 +24,7 @@ function openArcade(snake){
  dlg.innerHTML=`<header><button data-exit>‹ 游戏机</button><strong>${title}</strong><button data-pause>暂停 Ⅱ</button></header>
  <section><article><div class="scores"><button class="level" aria-expanded="false"></button><span></span><b></b>${snake?'':'<button class="flag" aria-pressed="false">插旗</button>'}</div>
  <div class="play" tabindex="0"><div class="matrix"></div></div><div class="tip"></div></article>
- <aside><div class="seat">● 观战席</div><div class="duo"><img alt="Lumi" src="home-faces/平常.webp"><img alt="Kestrel" src="home-k/01.webp"></div><output></output></aside></section>
+ <aside><div class="seat">● 观战席</div><div class="duo"><picture class="actorBox"><img alt="Lumi" src="${portraits.idle('home-faces/平常.webp')}"></picture><picture class="actorBox"><img alt="Kestrel" src="${portraits.idle('home-k/01.webp')}"></picture></div><output></output></aside></section>
  <div class="veil" hidden><div><strong></strong><small></small><button data-resume>继续游戏</button><button data-new>重新开始</button><button data-back>返回游戏机</button></div></div>`
  document.body.append(dlg)
  const q=s=>dlg.querySelector(s),field=q('.play'),grid=q('.matrix'),sel=q('.level'),veil=q('.veil'),resume=q('[data-resume]'),again=q('[data-new]')

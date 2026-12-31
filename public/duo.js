@@ -82,7 +82,7 @@ const duoGames=(()=>{
   dlg.innerHTML=`<header><button data-back>‹ 游戏机</button><strong>${fly?'飞翔的 Kestrel':'井字棋'}</strong><button data-menu>暂停 Ⅱ</button></header>
   <section><article>${fly?'<div class="scores">穿过 <b>0</b>最高 <b></b></div><canvas tabindex="0" aria-label="点按起飞" width="256" height="256"></canvas>':'<div class="versus"><button>Lumi</button><button>Kestrel</button><button>双人</button></div><div class="xo"></div>'}
   <div class="tip"></div></article>
-  <aside><div class="seat">● 观战席</div><div class="duo"><img alt="Lumi" src="home-faces/平常.webp"><img alt="Kestrel" src="home-k/01.webp"></div><output></output></aside></section>
+  <aside><div class="seat">● 观战席</div><div class="duo"><picture class="actorBox"><img alt="Lumi" src="${portraits.idle('home-faces/平常.webp')}"></picture><picture class="actorBox"><img alt="Kestrel" src="${portraits.idle('home-k/01.webp')}"></picture></div><output></output></aside></section>
   <div class="veil" hidden><div><strong></strong><small></small><button data-go>继续游戏</button><button data-new>再来一局</button><button data-leave>返回游戏机</button></div></div>`
   document.body.append(dlg)
   const q=s=>dlg.querySelector(s),v=q('.veil'),tip=q('.tip'),go=q('[data-go]'),canvas=q('canvas')

@@ -19,7 +19,7 @@ html:has(#fists){overflow:hidden}
 #fists .match{margin:10px 0;border-bottom:2px solid #82623f;background:radial-gradient(ellipse at bottom,#392825,transparent 72%)}
 .match div{width:25%}
 .match b{display:block;font:42px Fusion;color:#ffcf8a}
-.match img{width:50%;height:clamp(120px,26dvh,221px);object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.match .actorBox{width:50%;height:clamp(120px,26dvh,221px);object-fit:contain;object-position:center bottom;image-rendering:pixelated}
 .voice{min-height:3.2em;color:#e1e7f0}
 #fists .moves{justify-content:center;color:#ffc880;margin:4px 0 14px}
 #fists .choices button,#fists .again{background:#172639;border:1px solid #405369;width:31%;color:#bfdefa}
@@ -56,7 +56,7 @@ html:has(#fists){overflow:hidden}
 .recap{border:none;border-top:1px solid #304051}
 .rows{height:84px;margin:2px 0}
 #fists .match{margin:5px 0}
-.match img{height:clamp(86px,21dvh,168px)}
+.match .actorBox{height:clamp(86px,21dvh,168px)}
 #fists .moves{margin:3px 0 8px}
 #fists .choices button{padding:4px}
 #fists .thought{position:fixed;inset:8dvh 5vw;border:1px solid #45586c}

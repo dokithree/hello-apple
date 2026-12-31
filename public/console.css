@@ -33,8 +33,8 @@
 .spectators span{margin-right:6px}
 #page .spectators button,#merge .spectators button{color:#9eafbf;font:15px Fusion;padding:9px 7px;letter-spacing:0}
 #page .spectators button[aria-pressed=true],#merge .spectators button[aria-pressed=true]{background:#203329;color:#bcf792;box-shadow:inset 0 -2px #99d878}
-#merge[data-watch="1"] .duo img:last-child,#merge[data-watch="2"] .duo img:first-child,#merge[data-watch="3"] aside{display:none}
-#merge[data-watch="1"] .duo img,#merge[data-watch="2"] .duo img{width:100%}
+#merge[data-watch="1"] .duo .actorBox:last-child,#merge[data-watch="2"] .duo .actorBox:first-child,#merge[data-watch="3"] aside{display:none}
+#merge[data-watch="1"] .duo .actorBox,#merge[data-watch="2"] .duo .actorBox{width:100%}
 #merge .veil:not(.picker)>div{padding:14px;max-height:96dvh;overflow:auto;max-width:95vw}
 #merge .veil .spectators{display:flex;padding:0;gap:1px;background:none;border:none}
 #merge .veil[hidden]{display:none}

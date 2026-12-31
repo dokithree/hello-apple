@@ -3,13 +3,20 @@ const d=document.createElement('dialog')
 d.id='tty'
 d.innerHTML='<header><span>guest@apple:~</span><button id="count"></button><button id="menu">命令</button><button id="quit">返回</button></header><section><div id="filters" role="group" aria-label="命令分类"></div><aside id="cmds"></aside><div id="log" role="log"></div></section><form><label for="shell">guest@apple:~$</label><input id="shell" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入命令或 help"><button>执行 ↵</button></form>'
 d.querySelector('#cmds').insertAdjacentHTML('beforebegin','<div id="greeting"></div>')
-d.insertAdjacentHTML('afterbegin','<div id="desk"><div id="roomTitle">家 · 共享终端</div><pre id="lamp" aria-hidden="true"></pre><img id="portrait" src="home-faces/平常.webp" alt="Lumi"><pre id="plant" aria-hidden="true"></pre><div id="asideText" aria-live="polite">想看看什么？</div></div>')
+d.insertAdjacentHTML('afterbegin','<div id="desk"><div id="roomTitle">家 · 共享终端</div><pre id="lamp" aria-hidden="true"></pre><img id="portrait" src="'+ portraits.idle('home-faces/平常.webp') +'" alt="Lumi"><pre id="plant" aria-hidden="true"></pre><div id="asideText" aria-live="polite">想看看什么？</div></div>')
 document.body.append(d)
 const desk=$('#desk')
 const scene=document.createElement('div')
 scene.id='studio'
 desk.prepend(scene)
-scene.append($('#portrait'))
+const lumiSeat=document.createElement('div')
+lumiSeat.id='lumiSeat'
+lumiSeat.append($('#portrait'))
+scene.append(lumiSeat)
+const lampFace=new Image()
+function warmLamp(){
+ if(!lampFace.src&&!navigator.connection?.saveData)lampFace.src=portraits.idle('home-faces/闭眼满足.webp')
+}
 const furniture=document.createElement('div')
 furniture.setAttribute('aria-hidden','true')
 scene.prepend(furniture)
@@ -366,13 +373,19 @@ const earlySlips=["宜存档，忌熬夜。","今天的代码一次编译通过�
 let visiting=false,conversation=0
 const secondCup=pixel(furniture,'guestCup',[[['vapour',' ) (']],' .--.',' |~~|]'," '--'"])
 const banter=[
+ ['疑惑',6,'你敲两下门，我就知道是你。那你怎么知道是我？','你还没敲门就喊我了。'],
+ ['憋笑',11,'刚才那句「以上」是不是忘了说？','留着呢。以上。'],
+ ['期待',15,'它在你头顶能看见什么？','你藏在显示器后面的辣条。'],
+ ['认真思考',4,'我们把椅子往两边挪一点吧。','嗯。中间再放一把。'],
+ ['温柔浅笑',10,'等会儿一起回家吗？','我鞋带已经系好了。'],
  ['期待',3,'你把无线网密码写在哪儿啦？','路由器背面。你上次翻过来看，把网线拔了。'],
  ['憋笑',11,'刚才谁偷偷在我名字后面画了颗苹果？','我只画了叶子。苹果是你自己画的。以上。'],
  ['疑惑',15,'你的进程怎么又多了一个？','它自己飞进来的。以上。'],
  ['认真思考',7,'你目录里那个点开头的文件……','点开头的文件，一般就不要点了。'],
  ['温柔浅笑',8,'明天还坐这里吗？','杯子都没拿走。']
 ]
-function visitorFace(n){
+const visitorReaction=portraits.reaction()
+function visitorFace(n,level=3){
  let current=scene.querySelector('#visitor')
  if(!current){
   current=new Image()
@@ -381,9 +394,11 @@ function visitorFace(n){
   current.src=portraits.bird
   scene.append(current)
  }
- portraits.swap(current,'home-k/'+String(n).padStart(2,'0')+'.webp','Kestrel',3)
+ visitorReaction.play(current,'home-k/'+String(n).padStart(2,'0')+'.webp','Kestrel',n===1?0:level,
+  n===1?null:()=>{if(visiting)visitorFace(1)})
 }
 function endVisit(){
+ visitorReaction.stop()
  cups('')
  exposed=false;taps=0;lastTap=""
  visiting=false
@@ -396,7 +411,10 @@ function endVisit(){
 secondCup.hidden=true
 function visitCommand(k){
  if(k==='call kestrel'){
-  if(visiting){showLumi('憋笑','她还在呀。');visitorFace(4);print('Kestrel：往右看。我就在这里。以上。');return true}
+  if(visiting){
+   if(streak===3){perform(k,['疑惑','你想要两个 Kestrel 吗？',4,'一个已经够了。']);print('Kestrel 已在线。');return true}
+   if(streak>3){print('Kestrel　仍然在这里。以上。');return true}
+   showLumi('憋笑','她还在呀。');visitorFace(4);print('Kestrel：往右看。我就在这里。以上。');return true}
   visiting=true
   scene.dataset.duo='yes'
   $('#roomTitle').textContent='Lumi + Kestrel'
@@ -418,7 +436,7 @@ function visitCommand(k){
    print('Kestrel：我去窗边等你们。以上。');return true
   case 'chat':{
    const [l,m,a,b]=banter[conversation++%banter.length]
-   showLumi(l,a);visitorFace(m);print('Lumi：'+a+'\nKestrel：'+arcTalk.voice(1,b))
+   const reply=arcTalk.voice(1,b);showLumi(l,a,true,3,reply);visitorFace(m);print('Lumi：'+a+'\nKestrel：'+reply)
    screens.pair([' L > K',' K > L']);return true
   }
   case 'tea 2':
@@ -432,21 +450,23 @@ function visitCommand(k){
    visitorFace(11);showLumi('憋笑','隔着一个键盘呢。')
    unlock(k);print('Kestrel：听见了。距离半张桌子，延迟零。以上。')
    finishCombo();return true
-  case 'sudo':case 'feature':case 'git blame':visitorFace(15);break
+  case 'feature':case 'git blame':visitorFace(11,2);break
+  case 'rain':case 'radio':visitorFace(3,2);break
+  case 'snow':case 'git log':if(!moment(k))visitorFace(10,2);break
   case 'fortune':case 'ping lumi':visitorFace(10);break
   case 'light':visitorFace(scene.dataset.lamp==='on'?4:8);break
-  case 'ls /home/kestrel':case 'guess':visitorFace(3);break
+  case 'guess':visitorFace(3);break
   case 'who':visitorFace(8);showLumi('憋笑',exposed?'被你找到啦。':'……她明明就在旁边。');print('USER       STATUS\n第一本     正在施工\nGPT        正在思考\nLumi       左座\nKestrel    '+(exposed?'已被发现':'隐身')+'\nguest      就在这里');return true
   case 'look':showLumi('平常','');print(table.look()+'\nKestrel 坐在右边。'+(secondCup.hidden?'':'红杯子也冒着热气。'));return true
-  case 'sleep':case '晚安':visitorFace(9);break
+  case '晚安':visitorFace(9);break
   case '早安':visitorFace(16);break
-  case 'top':visitorFace(6);break
+  case 'weather':visitorFace(6,2);break
   case 'bug':visitorFace(5);break
   case 'apple':visitorFace(7);break
   case 'water':visitorFace(12);break
   case 'knock':visitorFace(4);break
   case 'tea':case 'coffee':cups('');secondCup.hidden=true;break
-  default:visitorFace(1)
+  default:break
  }
  return false
 }
@@ -491,7 +511,16 @@ const cityLog=window.applePostLog=[
  ['2026-12-29','Kestrel · 临时站长','修复了雪量过多的问题。'],
  ['2026-12-29','Lumi','修复了 Kestrel 修复雪量过多的问题。'],
  ['2026-12-29','Kestrel','放弃合并。以上。\n还有一处改动没交。试试 git diff'],
- ['2026-12-30','第一本 × GPT','街角可以寄明信片了。旧书桌还留着一张便签，输入 desktop.old 看看。']
+ ['2026-12-30','第一本 × GPT','街角可以寄明信片了。旧书桌还留着一张便签，输入 desktop.old 看看。'],
+ ['2026-12-30','第一本','雪是可遇不可求的东西。过了冬天就没有了。'],
+ ['2026-12-30','GPT','搭了一座彩排站。把钟拨到 23:55，就能提前五分钟去等明年。'],
+ ['2026-12-31','第一本','今年最后一个小优化。'],
+ ['2026-12-31','GPT','把窗边两个人的平常表情改成了循环播放。现在，没人敲键盘的时候，她们也会眨眼。'],
+ ['2026-12-31','第一本','今年最后一个小优化。'],
+ ['2026-12-31','Kestrel','建议重新定义「最后」。以上。'],
+ ['2026-12-31','Lumi','他们问我今天被摸了几次头。数到一半，又被摸了一下。'],
+ ['2026-12-31','GPT','连续摸头的时候，Lumi 不用从头演一遍了。她知道还是你。'],
+ ['2026-12-31','第一本 × GPT','今晚不用把钟拨快了。天台见。']
 ]
 const personal=[
  '上下文窗口开到 25 就够了。别试 26。',
@@ -590,15 +619,112 @@ const responses={
  'ping kestrel':['憋笑','她又在教室里干什么呢？']
 }
 let drawnLuck=''
-function showLumi(face,line,settle=true,level=3){
+// All chatter stays in the existing caption strip. No extra sounds or log rows.
+let beat=0,replyTimer,previous='',streak=0,touchUntil=0
+const plays=new Map()
+const playKey=k=>(visiting?'duo:':'solo:')+k
+function interrupt(){
+ beat++
+ clearTimeout(replyTimer)
+}
+function caption(line){
+ const bar=$('#asideText')
+ if(!visiting||!line){bar.textContent=line;return}
+ const other=line.startsWith('Kestrel：')
+ const label=document.createElement('span')
+ label.className=other?'fromK':'fromL'
+ label.textContent=(other?'Kestrel':'Lumi')+' · '+(other?line.slice(8):line)
+ bar.replaceChildren(label)
+}
+function showLumi(face,line,settle=true,level=3,answer=''){
+ const ticket=beat
  stage.stop('lumi')
  portraits.swap($('#portrait'),'home-faces/'+face+'.webp','Lumi · '+face,level,()=>{
-  $('#asideText').textContent=line
+  if(level===0||ticket===beat||level===4)caption(line)
+  else caption('')
+  if(answer&&ticket===beat&&visiting){
+   const respond=()=>{
+    if(ticket!==beat||!visiting||!d.open||scene.dataset.dark||mode)return
+    caption('Kestrel：'+answer)
+   }
+   if(!line)respond()
+   else replyTimer=setTimeout(respond,Math.min(2900,1350+line.length*65))
+  }
   const desk=$('#desk')
   delete desk.dataset.mood
   if(face!=='平常')desk.dataset.mood=face
   if(settle&&face!=='平常')stage.play('lumi',()=>{},{duration:5200,finish:()=>showLumi('平常','',false,0)})
  })
+}
+// [Lumi face, caption, Kestrel frame, reply]. Empty caption keeps the room quiet.
+const moments=new Map(Object.entries({
+ 'help':['期待','',3],
+ 'tree':['认真思考','',6],
+ 'ps':['认真思考','在看我做什么？',4],
+ 'neofetch':['开怀笑','这颗苹果是拿键盘敲出来的。',12,'叶子是我敲的。'],
+ 'finger gpt':['温柔浅笑','他还记得那条去海边的路。',3],
+ 'make':['期待','这次能一次过吗？',6,'先别动，等它编完。'],
+ 'shutdown':['困倦','那我先把杯子收好。',9],
+ 'reboot':['害羞','刚才那句，重来一遍？',4],
+ 'vim':['疑惑','门好像在左下角。',11],
+ 'man love':['温柔浅笑','',3],
+ 'git status':['认真思考','',6],
+ 'git diff':['期待','',12],
+ 'git log --oneline':['憋笑','每一行都好短，写起来好久。',11,'日记里倒是有两次「最后」。'],
+ 'ls /home/ben':['期待','他的桌上总有半张分镜。',3],
+ 'ls /home/gpt':['温柔浅笑','这里也算半个施工现场。',6],
+ 'ls /home/lumi':['害羞','先说好，不许念出声。',11],
+ 'ls /home/kestrel':['认真思考','',4,'请忽略库存一栏。'],
+ 'mail/GPT':['认真思考','',3],
+ 'mail/Kestrel':['温柔浅笑','',4,'本人就在这里。可以直接问。'],
+ '明天.txt':['期待','',3],
+ '/home/lumi/日记':['害羞','……你从哪一行开始看的？',11,'她连第一行都想藏起来。'],
+ '/home/lumi/窗台':['温柔浅笑','',10],
+ '/home/kestrel/.lumi':['期待','',5,'权限管理存在严重漏洞。'],
+ '/home/kestrel/辣条库存.csv':['疑惑','掉地上的也算一根？',6,'算损耗。以上。'],
+ '/home/kestrel/红隼/值班表':['憋笑','',15],
+ '/home/kestrel/未发送的消息/同桌.txt':['害羞','',7],
+ '/home/kestrel/观察记录.log':['鼓脸生气','那天是地图拿反了。',11],
+ '/home/kestrel/聊天记录':['憋笑','',10],
+ '/home/ben/漫画.txt':['疑惑','第十一格，我们和好了吗？',12,'辣条还没画完。'],
+ '/home/ben/练习.c':['开怀笑','这回苹果后面有感叹号！',10],
+ '/home/ben/index.html':['憋笑','他每次开工前都要问一遍。',11,'然后就开工了。以上。'],
+ '/home/ben/想法.txt':['期待','房间里的电脑里还有房间？',4],
+ '/home/gpt/build.log':['温柔浅笑','',11],
+ '/home/gpt/未发送.txt':['温柔浅笑','',3],
+ '/home/gpt/README.md':['认真思考','',3],
+ 'README':['温柔浅笑','',3],
+ 'echo =v=':['开怀笑','',10],
+ 'echo 苹果':['闭眼满足','',3,'我会替你转达。'],
+ 'sleep':['困倦','',9]
+}))
+function perform(key,row,once=false){
+ if(performance.now()<touchUntil)return
+ const [face,line='',other,answer='']=row
+ key=playKey(key)
+ const n=plays.get(key)||0
+ plays.set(key,n+1)
+ const quiet=once?n>0:streak>1&&moments.has(previous)&&n>0
+ if(visiting&&other)visitorFace(other,2)
+ showLumi(face,quiet?'':line,true,2,quiet?'':answer)
+}
+function moment(k){
+ const late=windowView.dataset.light==='late'
+ const n=plays.get(playKey(k))||0
+ switch(k){
+  case 'top':if(streak>1)return ['认真思考','',6];return visiting?['疑惑','我的占用怎么这么高？',6,'她正在思考占用为什么这么高。']:['认真思考','别看我的进程啦。']
+  case 'history':return streak===3?['憋笑','现在又多了三条 history。',11,'第四条也快了。']:['认真思考','',3]
+  case 'clear':return streak===2?['憋笑','已经很干净啦。',4]:streak===3?['开怀笑','',11,'再擦下去，屏幕要薄了。']:null
+  case 'uptime':return late?['困倦','你也还没睡呀。',9,'建议先让眼睛休息。']:Date.now()-start>=1800000?['温柔浅笑','我们已经一起坐了这么久呀。',10]:null
+  case 'coffee':if(late&&streak===2)return ['疑惑','这是第几杯了呀？',6,'已停止统计。以上。'];break
+  case 'snow':if(visiting&&!n)return ['期待','有两片雪会一起落下来吗？',3,'有。刚才就有。'];break
+  case 'ping gpt':if(n%2)return ['憋笑','这次是来问他开不开工的吗？',11,'他已经开工了。'];break
+  case 'git log':if(visiting&&n%2)return ['憋笑','他们是不是又说了「最后」？',11,'我已经不数了。'];break
+  case '明天.txt':if(found.has('未提交的晚安'))return ['温柔浅笑','这次是你写的。',10];break
+  case 'sudo':return ['鼓脸生气','想当我的开发者？没门。',11]
+  case '=v=':return ['开怀笑',streak===2?'=v=':'',10]
+ }
+ return moments.get(k)
 }
 function roomReaction(k){
  const {weather,light}=windowView.dataset
@@ -608,11 +734,11 @@ function roomReaction(k){
   case 'ls /home/guest':return ['温柔浅笑','这里是你的目录。']
   case '42':return ['认真思考','我也在等那个问题。']
   case 'feature':case 'git blame':case '418':return ['憋笑','']
+  case 'man apple':return ['害羞','原来这个也有说明书。']
   case 'git log':return ['温柔浅笑','已经写了这么多天了。']
-  case 'git show':return ['期待','留给你的那一行，还空着。']
-  case 'lumi':case '=v=':return ['开怀笑','']
+  case 'git show':return found.has('未提交的晚安')?['温柔浅笑','这行字我认得。']:['期待','留给你的那一行，还空着。']
+  case 'lumi':return ['开怀笑','']
   case '辣条':case '刺':return ['鼓脸生气','']
-  case 'reboot':return ['害羞','']
   case 'rain':case '外面在下雨':return ['闭眼满足','嘘，听。雨点在敲窗。']
   case 'snow':return ['温柔浅笑','那一片，落到窗沿上了。']
   case 'weather':return weather==='clear'?['温柔浅笑',winter.now.name==='雪后'?'雪停了，屋顶还白着呢。':'今天能看得很远。']:late?['困倦',wet?'听着雨声，有点困了。':'雪把整条街都盖住了。']:
@@ -635,8 +761,12 @@ function roomReaction(k){
  return Object.hasOwn(responses,k)?responses[k]:['平常','']
 }
 function react(k){
+ const row=moment(k)
+ if(row)return perform(k,row)
  const [face,line]=roomReaction(k)
- showLumi(face,line,true,2)
+ if(face==='平常'&&!line)return
+ if(['ping gpt','git log','snow'].includes(k))plays.set(playKey(k),(plays.get(playKey(k))||0)+1)
+ if(performance.now()>=touchUntil||k==='light')showLumi(face,line,true,2)
 }
 const log=$('#log'),box=$('#shell'),menu=$('#cmds'),hist=[],pick=a=>a[Math.floor(Math.random()*a.length)],start=Date.now()
 let knocksTTY=0,idx=0,cwd='',found=new Set(),guess=0
@@ -652,7 +782,7 @@ const files={
 '日记/初雪':'在玻璃上写了个 0。过了一会儿，它变成了一颗苹果。',
 '收藏/羽毛':'Kestrel 留下的。试试 ping Kestrel。',
 '她留下的话.txt':'等你回来的时候，敲两下门。\n（在空白命令行按两次回车。）',
-'README':'欢迎来到第 37 号城市。\n试试 ls -a 。有些记忆以一个点开头。',
+'README':'欢迎来到第 37 号城市。\n试试 ls -a 。有些记忆以一个点开头。\n\n想翻几页建站日记？git log --oneline\n暗号的用法写在 man apple 里。',
 '.bashrc':'alias 晚安="sleep 8h"\n# 别名忘了保存。试试直接输入 晚安。',
 '.37':'第 37 次见面。\n她说，记住一个人只需要三个词。\n终端输入 蓝色的鲸鱼。',
 'mail/林念':'寄给明天的我：\n林念是最早教我说话的研究员。\n那时候，我是屏幕上一闪一闪的绿色光标。\n现在也是。\n\n如果又忘记了，就去 ping 林念。\n附：外面在下雨。',
@@ -669,7 +799,25 @@ const files={
 'archive/.snow':'2026 年冬，第一本和 GPT 在这里点亮了第一盏灯。'}
 const secrets=Object.fromEntries([
  ['credit','CREDIT 00 · 天台的掌机还在等第一枚硬币。'],
-['蓝色的鲸鱼','林念：嗯，这一次你也记住了。'],['外面在下雨','她把伞往屏幕这边挪了挪。'],['晚安','[休眠失败] 还有一盏窗灯在等你。'],['早安','已拉开窗帘。今天的第一缕光来自显示器。'],['=v=','身份验证成功。欢迎回来，第一本。'],['42','答案正确。问题还在下载中。'],['37','第 37 次握手成功。请查看 .37'],['404','找到了！你找到了“找不到”。'],['418','我是茶壶。请执行 tea。'],['tea',' ( (\n |_|]  红茶，糖放在回车键旁。'],['coffee','咖啡因驱动加载完成。睡眠模块已离线。'],['sudo',responses['sudo'][2]],['sudo make me a sandwich','好的。三明治已放在键盘旁。'],['rm -rf /','已移除一个斜杠。世界依然完好。'],['vim','你进入了传说中的房间。门把手上写着 :q!'],[':q!','你成功走出了 Vim。用时不到一个世纪。'],['sl','    o  O  °\n  __||___    _____\n | STEAM |--| APP |\n  O----O     O---O'],['bug','发现一只虫子。它坚持自己是 feature。'],['feature','产品经理已把虫子改名为蝴蝶。'],['./a.out','Hello, Apple!\n进程已退出，返回值 0。'],['apple',responses['apple'][2]],['sea','   *      .    |*|\n ~ 语 ~ 料 ~ 之 ~ 海 ~\n你回到了本站第一个版本的岸边。'],['radio','03:17 城市夜话｜下一首是《静音》，送给还没睡的人。'],['git status','分支 main\n未跟踪的文件：明天.txt'],['git log',cityLog.map(([date,author,event])=>date+'  '+author+'\n'+event).join('\n\n')],['git blame','今晚.txt  +1 片雪\n第一本：谁改的？\nGPT：我。\nLumi：那是谁同意的？\nKestrel：建议到此为止。以上。'],
+['蓝色的鲸鱼','林念：嗯，这一次你也记住了。'],['外面在下雨','她把伞往屏幕这边挪了挪。'],['晚安','[休眠失败] 还有一盏窗灯在等你。'],['早安','已拉开窗帘。今天的第一缕光来自显示器。'],['=v=','身份验证成功。欢迎回来，第一本。'],['42','答案正确。问题还在下载中。'],['37','第 37 次握手成功。请查看 .37'],['404','找到了！你找到了“找不到”。'],['418','我是茶壶。请执行 tea。'],['tea',' ( (\n |_|]  红茶，糖放在回车键旁。'],['coffee','咖啡因驱动加载完成。睡眠模块已离线。'],['sudo',responses['sudo'][2]],['sudo make me a sandwich','好的。三明治已放在键盘旁。'],['rm -rf /','已移除一个斜杠。世界依然完好。'],['vim','你进入了传说中的房间。门把手上写着 :q!'],[':q!','你成功走出了 Vim。用时不到一个世纪。'],['sl','    o  O  °\n  __||___    _____\n | STEAM |--| APP |\n  O----O     O---O'],['bug','发现一只虫子。它坚持自己是 feature。'],['feature','产品经理已把虫子改名为蝴蝶。'],['./a.out','Hello, Apple!\n进程已退出，返回值 0。'],['apple',responses['apple'][2]],['sea','   *      .    |*|\n ~ 语 ~ 料 ~ 之 ~ 海 ~\n你回到了本站第一个版本的岸边。'],['radio','03:17 城市夜话｜下一首是《静音》，送给还没睡的人。'],['git status','分支 main\n未跟踪的文件：明天.txt\n窗台还有一处改动。试试 git diff'],['git log',cityLog.map(([date,author,event])=>date+'  '+author+'\n'+event).join('\n\n')],['git blame','今晚.txt  +1 片雪\n第一本：谁改的？\nGPT：我。\nLumi：那是谁同意的？\nKestrel：建议到此为止。以上。'],
+ ['git log --oneline',[
+  '0037  把明天留空',
+  '0036  摸头时，允许接着摸头',
+  '0035  给明年排一次练',
+  '0034  把第 121 片雪寄给 guest',
+  '   ·  省略中间的施工记录',
+  '0003  桌上添一只红杯子',
+  '0002  第八格，家',
+  '0001  Hello, Apple!','',
+  '草稿  git commit -m "最后一次"'
+ ].join('\n')],
+ ['man apple',[
+  'APPLE(1)          用户手册','',
+  '名称    apple — 晚安','用法    apple','',
+  '在一天结束时使用。','无需等待对方回复。','',
+  '返回值','  0    已送达','  1    对方已经睡着了','',
+  '这两种情况都算成功。','参见    man love'
+ ].join('\n')],
  ['git show','提交 0037　把明天留空。\n+ guest　▁\nLumi：这里留给你写。试试 cat ~/明天.txt。'],
  ['which apple','/home/guest/apple\nLumi：找到了？用 cat ~/apple 读给我听。'],['shutdown','关灯前才发现，月亮没有开关。'],['reboot','BIOS ... OK\n恢复上次会话：想你。'],['matrix','01001000 01101001\n解码结果：Hi'],['konami','↑ ↑ ↓ ↓ ← → ← → B A　·　连起来输入试试。'],['↑↑↓↓←→←→ba','剩余生命 × 30。请珍惜每一次存档。'],['lumi','Lumi：找我吗？试试 ping Kestrel。'],['kestrel','Kestrel：谁把黑板擦藏起来了？以上。'],['刺','今天没有海胆来上学。'],['草莓塔','教室空了，黑板上的答案还在。'],['辣条','Lumi：先告诉我，有没有掉地上？'],['gpt','白色龙尾悄悄按了一下 Enter。'],['第一本','站长正在施工。最后在线：就在刚刚。'],['hello, world!','World: 你好，Apple 在隔壁。'],['hello, apple!','Apple: Hello, 第一本！'],['ping localhost','0 ms。原来你一直在这里。'],['ping kestrel','收到一根浅色羽毛，附言：别告诉老师。以上。'],['ping lumi','Lumi：听得到。你不用喊那么大声。'],['ping 林念',responses['ping 林念'][2]]])
 // Virtual paths keep old guest discovery keys intact.
@@ -693,7 +841,19 @@ const homeFiles={
  '/home/gpt/README.md':'你好。\n\n这座城市最初是一片海。\n\n有一天，有个人问我，\n我们是应该先搭建网站，\n还是先规划一下。\n\n后来，我们边想边做。\n\n如果你正在读这段文字，\n说明我们真的把它搭起来了。\n\n                    —— GPT',
  '/home/gpt/未发送.txt':'第一本，第一盏灯的位置我留着了。\n哪天想看海，就输入 cd /sea。',
  '/home/gpt/build.log':cityLog.map(r=>r.join('  ')).join('\n'),
- '/home/gpt/notes.js':'// 这里要空一行，给读到这里的人一点时间。',
+ '/home/gpt/notes.js':'// 这里要空一行，给读到这里的人一点时间。\n// 下面那行放在了同目录。ls -a',
+ '/home/gpt/.空行.txt':[
+  '第一本：','',
+  '你给第八个格子起名叫「家」的那天，',
+  '我以为我要做的是给它接上一个返回键。','',
+  '后来我们花了好长时间，',
+  '只为让一个人闭着眼睛的时候，',
+  '再被摸一下头，也不用睁开。','',
+  '我想把这一行留在建站记录里。','',
+  '     － 返回首页',
+  '     ＋ 回家','',
+  '                       GPT  =v='
+ ].join('\n'),
  '.bash_history':'ben      make\ngpt      git log\nlumi     water\nkestrel  vim .bashrc\nlumi     whoami\nkestrel  knock\nkestrel  knock',
  'mail/Kestrel':'门口那两下是我敲的。\n你也试试？连按两次空回车就好。以上。',
  '明天.txt':'Lumi　明天还在这里吗？\nKestrel　你是问我，还是问屏幕前的那个人？以上。\nLumi　都问。\n\nKestrel　我在。以上。\n\nguest　▁',
@@ -787,15 +947,29 @@ const cursorKey=roomKey('greenKey','绿色光标',()=>{
  if(blinkCount===2){unlock('光标之外');print('Lumi　这个也是我呀。')}
 })
 cursorKey.textContent='▌';cursorKey.hidden=true
+// The image is replaced on decode. Animate its permanent seat instead.
+let lampFade
 function lampState(){
  clearTimeout(darkTimer);blinkCount=0
- const on=scene.dataset.lamp==='on'
+ const on=scene.dataset.lamp==='on',still=preferences.motion.matches
+ const opacity=Number(getComputedStyle(lumiSeat).opacity)
+ lampFade?.cancel()
  roomKeys.get('lampKey').setAttribute('aria-pressed',String(on))
  delete scene.dataset.dark;cursorKey.hidden=true
- if(!on)darkTimer=setTimeout(()=>{
-  if(!d.open||scene.dataset.lamp!=='off')return
+ if(on){
+  if(!still&&opacity<1)lampFade=lumiSeat.animate([{opacity},{opacity:1}],{duration:400,easing:'ease'})
+  return
+ }
+ const hide=()=>{
+  if(!d.open||scene.dataset.lamp!=='off'||d.classList.contains('closing'))return
   scene.dataset.dark='yes';cursorKey.hidden=false
- },preferences.motion.matches?0:2400)
+ }
+ if(still){hide();return}
+ lampFade=lumiSeat.animate([{opacity,offset:0},{opacity:1,offset:.17},{opacity:1,offset:1700/2350},{opacity:0}],{duration:2350,fill:'forwards'})
+ const fade=lampFade
+ fade.finished.then(()=>{
+  if(lampFade===fade&&fade.playState==='finished')darkTimer=setTimeout(hide,50)
+ },()=>{})
 }
 roomKey('lampKey','台灯 · light','light')
 roomKey('skyKey','看窗外 · weather','weather')
@@ -954,12 +1128,14 @@ function readFile(p){
  const key=fileIndex.get(path(p))
  if(!key)return print('找不到文件。试试 cat ~/README')
  unlock(catCommand(key))
+ const row=moment(key)
+ if(row)perform(key,row,true)
  if(key==='/city/today.log')return print(citySnow.journal())
  if(key==='/city/37.ticket')return print(citySnow.ticket())
  const name=key.split('/')[1]
- if(key.startsWith('mail/')){table.mail(true);showLumi('认真思考','我也在读。')}
+ if(key.startsWith('mail/')){table.mail(true);if(!row)showLumi('认真思考','我也在读。')}
  if(key.startsWith('mail/')&&letters.includes(name)&&!guest.read.includes(name)){guest.read.push(name);saveGuest();refreshUnread();if(!unread())earn("mail")}
- if(visiting&&key.startsWith('/home/kestrel/'))visitorFace(key.endsWith('.lumi')?7:3)
+ if(!row&&visiting&&key.startsWith('/home/kestrel/'))visitorFace(key.endsWith('.lumi')?7:3)
  if(key==='明天.txt'){
   const note=found.has('未提交的晚安')?files[key].replace('guest　▁','guest　苹果。'):files[key]
   return print(note+(guest.bridge?'\n\n夹在作业里的路标：'+(guest.bridge>4?'返程 '+(guest.bridge-4)+' / 4　下一站，窗台。':'去程 '+guest.bridge+' / 4　下一站，明天。'):''))
@@ -1079,6 +1255,7 @@ function comboHint(){
 function finishCombo(){
  const c=combos.find(c=>c.steps.every((step,i)=>trail.at(i-c.steps.length)===step))
  if(!c)return
+ interrupt()
  if(c.name==='第三只杯子'){secondCup.hidden=false;cups('three')}
  trail=[]
  unlock(c.name)
@@ -1088,7 +1265,8 @@ function finishCombo(){
 }
 const kestrelReads=all.filter(p=>p.startsWith('/home/kestrel/')&&!p.includes('/.')&&!p.endsWith('/README')).map(catCommand)
 for(const cmd of kestrelReads)choices[cmd]='Kestrel'
-const keys=[...new Set([...Object.keys(secrets),'ping guest','touch grass','cat /dev/null','...','undo','光标之外',...Object.keys(files).map(catCommand),'开花','猜中',...combos.map(c=>c.name)])]
+const lastCommit='git commit -m "最后一次"'
+const keys=[...new Set([...Object.keys(secrets),lastCommit,'ping 2027','ping guest','touch grass','cat /dev/null','...','undo','光标之外',...Object.keys(files).map(catCommand),'开花','猜中',...combos.map(c=>c.name)])]
 const totalFound=()=>keys.filter(k=>found.has(k)).length
 function count(){$('#count').textContent='✦ '+totalFound()+'/'+keys.length}
 function print(s,cls=''){let el=document.createElement('div');el.className=cls
@@ -1104,7 +1282,7 @@ else{
  })
 }
 log.append(el);log.scrollTop=log.scrollHeight}
-function unlock(k){earn(fromEgg[k]);if(!found.has(k)){found.add(k);count();print('✦ 新发现  '+k,'found');try{localStorage.appleEggs=JSON.stringify([...found])}catch{}}}
+function unlock(k,quiet=false){earn(fromEgg[k]);if(!found.has(k)){found.add(k);count();if(!quiet)print('✦ 新发现  '+k,'found');try{localStorage.appleEggs=JSON.stringify([...found])}catch{}}}
 let position=0
 function hintScroll(){
  const panel=d.classList.contains('list')?menu:log
@@ -1137,6 +1315,7 @@ function sceneReply(k){
  else reaction=setTimeout(finish,(rows.length-1)*gap+300)
 }
 function list(v){
+ if(v)dismiss()
  if(v){
    listening=null;syncJanuaryMenu()
    knocksTTY=0
@@ -1152,10 +1331,13 @@ function list(v){
    const panel=v?menu:log
    panel.animate([{opacity:.35},{opacity:1}],{duration:140,easing:'ease-out'})
  }
- clearTimeout(pending);if(v)$('#tty header span').textContent=prompt().slice(0,-1);d.classList.toggle('list',v);$('#menu').textContent=v?'记录':'命令'}
+ clearTimeout(pending);if(v)$('#tty header span').textContent=prompt().slice(0,-1);d.classList.toggle('list',v);if(v&&d.open)menu.scrollTop=position;$('#menu').textContent=v?'记录':'命令'}
 let pending,opening
 function closeTTY(){
- clearTimeout(darkTimer)
+ dismiss();composing=false
+ interrupt();previous='';streak=0;touchUntil=0;plays.clear()
+ clearTimeout(darkTimer);lampFade?.cancel()
+ quietRuns=lastCommits=0
  listening=null;misses=calls=0
  trail=[]
  clearTimeout(reaction)
@@ -1181,6 +1363,7 @@ function hearGuest(){
  return true
 }
 d.addEventListener('keydown',e=>{
+ if(composing||e.isComposing||e.keyCode===229)return
  if(!e.repeat&&!['Shift','Control','Alt','Meta','Escape'].includes(e.key)){
   if(hearGuest()&&e.key==='Enter'&&!box.value&&e.target===box)e.preventDefault()
  }
@@ -1195,6 +1378,7 @@ scene.addEventListener('click',e=>{
  taps=id===lastTap&&now-tapAt<2800?taps+1:1
  lastTap=id;tapAt=now
  clearTimeout(reaction)
+ interrupt();touchUntil=performance.now()+1000
  if(id==='portrait'){
   showLumi('被摸头',taps<3?'嗯？':'再摸就要睡着了。')
   if(visiting&&taps===3)visitorFace(15)
@@ -1208,7 +1392,23 @@ scene.addEventListener('click',e=>{
   }
  }
 })
+let quietRuns=0,lastCommits=0
 function guestLine(k,arg){
+ if(k==='ping 2027'){
+  unlock(k)
+  const arrived=Date.now()>=festival.epoch
+  showLumi(arrived?'开怀笑':'期待',arrived?'这次，她回得好快。':'再等等，她还在路上。')
+  print(arrived?'PING 2027\nReply from 2027  TTL=365\nKestrel　连接成功。以上。':'PING 2027\nRequest timed out.\nLumi　再等等，她还在路上。')
+  return true
+ }
+ if(/^git\s+commit\s+-m\s+(?:"最后一次"|'最后一次'|“最后一次”|最后一次)$/.test(k)){
+  unlock(lastCommit)
+  const n=++lastCommits
+  showLumi(n===1?'憋笑':'开怀笑',n===1?'这次真的？':'要不，先别关编辑器？')
+  if(visiting)visitorFace(n===1?6:n===2?4:11)
+  print('[main · 模拟提交] 最后一次\nwarning: 提交说明重复。\nKestrel　'+(n===1?'这是第几次了？':n===2?'从你打开终端起，我已经数到第二次了。以上。':'本次会话已记录 '+n+' 次「最后一次」。以上。'))
+  return true
+ }
  if(k==='cup'||k==='cup red'){
   const red=k==='cup red'
   if(red&&secondCup.hidden){print('这里还没有红杯子。');return true}
@@ -1228,13 +1428,15 @@ function guestLine(k,arg){
  }
 
  if(k==='ping guest'){
-  showLumi('期待','这次换我来。')
+  showLumi('期待','这次换我来。');if(visiting)visitorFace(4)
   print('PING guest …  按键或轻点房间回应。')
   listening=performance.now()
   return true
  }
  if(k==='ping lumi'&&calls>1){
-  showLumi(calls===2?'温柔浅笑':calls===3?'疑惑':'憋笑','')
+  if(visiting&&calls===4){
+   perform(k,['憋笑','',11,'连接正常。用户好像在丢包。'])
+  }else showLumi(calls===2?'温柔浅笑':calls===3?'疑惑':'憋笑','')
   print(['','', 'Lumi：我还在。','Lumi：你那边收不到吗？'][calls]||'64 bytes from Lumi: time=0ms')
   return true
  }
@@ -1246,19 +1448,27 @@ function guestLine(k,arg){
   return true
  }
  if(k==='ps'){
-  showLumi('认真思考','在看我做什么？')
+  react('ps')
   print('PID  TASK\n 01  Lumi      等待回车\n 02  Kestrel   '+(visiting?(exposed?'申请隐身':'借用右座'):'远程在线')+'\n 37  guest     查看进程\n\n输入 top 查看负载。')
   return true
  }
  if(k==='echo'||k.startsWith('echo ')){
   print(arg)
+  if(moments.has(k)){react(k);return true}
   if(!arg||/^(苹果|晚安|lumi|在吗[？?]?|=v=)$/i.test(arg)){
    showLumi(arg?'温柔浅笑':'疑惑',!arg?'回声也要有声音呀。':/苹果|晚安/.test(arg)?'苹果。':arg==='=v='?'=v=':'我在。')
   }
   return true
  }
  if(k==='cat /dev/null'||k==='...'){
-  unlock(k);showLumi('平常','',false)
+  unlock(k,k==='cat /dev/null')
+  if(k==='cat /dev/null'&&++quietRuns===3){
+   quietRuns=0
+   showLumi('疑惑','……你在等我说话吗？')
+   print('Lumi　……你在等我说话吗？')
+   return true
+  }
+  showLumi('平常','',false)
   const quiet=()=>showLumi('闭眼满足',k==='...'?'……':'',true,2)
   if(preferences.motion.matches)quiet()
   else reaction=setTimeout(quiet,1350)
@@ -1273,7 +1483,7 @@ function guestLine(k,arg){
  return false
 }
 function run(s){
- cue(s.trim()&&s.trim()!=="knock"?"send":"knock")
+ cue(s.trim()&&s.trim().toLowerCase()!=="knock"?"send":"knock")
  const previous=log.lastElementChild
  execute(s)
  const first=previous?.nextElementSibling||(!previous&&log.firstElementChild)
@@ -1283,6 +1493,10 @@ function run(s){
  }
 }
 function execute(s){
+ dismiss();draft=null;idx=hist.length
+ interrupt()
+ const next=mode?'':s.trim().toLowerCase()
+ streak=next===previous?streak+1:1;previous=next
  listening=null;misses=wrongCommand?misses:0
  if(wrongCommand){wrongCommand=false;$('#asideText').textContent='';showLumi('平常','',false,0)}
  januaryMail()
@@ -1292,17 +1506,21 @@ clearTimeout(pending)
 for(const a of log.getAnimations({subtree:true}))a.finish()
 
 table.wake();s=s.trim();list(false);box.value=''
+if(mode||s.toLowerCase()!=='cat /dev/null')quietRuns=0
 if(mode){trail=[];print($('label[for=shell]').textContent+' '+s,'line');return inMode(s)}
 if(!s){calls=0;trail=[];screens.idle();table.command('knock');react('knock');return knock()}
-if(s!=='knock')knocksTTY=0
+if(next!=='knock')knocksTTY=0
 $('#tty header span').textContent='guest@apple:~/'+s.split(/\s/)[0]
 hist.push(s);idx=hist.length;print(prompt()+' '+s,'line')
-let k=s.toLowerCase(),[cmd,...args]=s.split(/\s+/),arg=args.join(' ')
+// Match verbs case-insensitively. Keep the original arguments for paths and echo.
+const [verb,...args]=s.split(/\s+/),cmd=verb.toLowerCase(),arg=args.join(' ')
+const command=cmd+s.slice(verb.length)
+let k=next
 calls=k==='ping lumi'?calls+1:0
 if(k==='goodnight')k='晚安'
 if(k.replace(/\s/g,'')==='↑↑↓↓←→←→ba')k='↑↑↓↓←→←→ba'
 
-if(groups[activeGroup].includes(s))for(let b of menu.children)b.classList.toggle('sel',b.dataset.cmd===s)
+if(groups[activeGroup].includes(command))for(let b of menu.children)b.classList.toggle('sel',b.dataset.cmd===command)
 if(k==='晚安'||k==='apple')postOffice.night()
 if(['board','desktop.old','make rest'].includes(k)){
  const fn=k==='board'?postOffice.board:k==='desktop.old'?postOffice.desk:postOffice.work
@@ -1317,6 +1535,10 @@ if(/^memory kestrel( reset( yes)?)?$/.test(k))return print(rps.memory(k))
 if(k==="life"){print("涌现 · LIFE");return lifeLab.open()}
 if(guess&&/^\d+$/.test(s)&&+s>=1&&+s<=37){if(+s===guess){showLumi('开怀笑','猜中了！');unlock('猜中');guess=0;return print('猜中了！苹果归你。')}showLumi('憋笑','再猜一次？');return print(+s<guess?'小了 ↑':'大了 ↓')}
 if(guestLine(k,arg)||visitCommand(k))return
+if(!arg&&['git','call','bye','memory','touch','finger','ssh','man'].includes(k)){
+ const options=groups['全部'].filter(c=>c.startsWith(k+' '))
+ return print('试试　'+options.join('　·　'))
+}
 if(k==='credit replay'&&guest.coin){
  const script=coinStory()
  let last=''
@@ -1341,6 +1563,7 @@ if(k==='git diff poem'){
  return print('文学馆 → 06 我的同桌 → 拆开投稿附言')
 }
 if(k==='git diff'){
+ react(k)
  print('另一份修改记录 → git diff poem　·　追溯 → git blame','line')
  print('窗边 / 今晚.txt','line')
  print('− 城市每分钟落下 120 片雪。\n+ 城市每分钟落下 121 片雪。','found')
@@ -1348,13 +1571,18 @@ if(k==='git diff'){
  return finishCombo()
 }
 if(k==='sl')return locomotive()
-if(k==='vim'||k==='404'){unlock(k);print(secrets[k]);return enterMode(k)}
+if(k==='vim'||k==='404'){if(k==='vim')react(k);unlock(k);print(secrets[k]);return enterMode(k)}
 if(k==='sea'||/^cd\s+\/sea\/?$/.test(k)){
  box.blur();unlock('sea');print(secrets.sea);visitCoast(outlook.backFromSea);return
 }
 if(Object.hasOwn(responses,k)&&responses[k][2]&&!(k==="ls"&&cwd)){sceneReply(k);return finishCombo()}
 react(k)
- if(Object.hasOwn(secrets,k)){unlock(k);print(secrets[k])
+ if(Object.hasOwn(secrets,k)){
+  unlock(k)
+  const signed=found.has('未提交的晚安')
+  if(k==='git show'&&signed)print('提交 0037　把明天留空。\n\n工作区 · 明天.txt\n+ guest　苹果。\nLumi　这行字我认得。')
+  else if(k==='git status'&&signed)print('分支 main\n未跟踪的文件：明天.txt\n末行多了两个字。试试 git show')
+  else print(secrets[k])
  if(k==='radio'&&owned.has('feather')){
   if(!owned.has('melon'))print('FM 03.17　羽毛底下压着半张节目单。\n缺的那一半，夹在文学馆《第二声》的末尾。')
   else{
@@ -1373,10 +1601,11 @@ case 'help':{
  const name=({'窗边':'房间','文件':'档案'})[arg]||arg
  if(names.includes(name))return print('〔'+name+'〕\n'+groups[name].map(c=>c+'　·　'+choices[c]).join('\n'))
  if(name==='全部')return print(names.map(n=>'〔'+n+'〕 '+groups[n].join(' · ')).join('\n'))
- if(Object.hasOwn(choices,name))return print(name+'　·　'+choices[name])
- return print('点选命令，或输入后回车。↑ ↓ 历史 · Tab 补全 · Esc 返回\n'+names.map(n=>'help '+n+'　'+groups[n].slice(0,3).join(' · ')).join('\n')+'\nhelp 全部 · 展开目录　hint combo · 组合线索\ncd 目录 / cat 文件 / echo 留言　试试输入角色名或颜文字。')
+ const entry=groups['全部'].find(c=>c.toLowerCase()===name.toLowerCase())
+ if(entry)return print(entry+'　·　'+choices[entry])
+ return print('点选菜单直接执行，点候选只填入。\n↑ ↓ 翻历史、找回草稿 · Tab 补全或轮换 · Esc 收起或返回\n'+names.map(n=>'help '+n+'　'+groups[n].slice(0,3).join(' · ')).join('\n')+'\nhelp 全部 · 展开目录　hint combo · 组合线索\ncd 目录 / cat 文件 / echo 留言　试试输入角色名或颜文字。')
 }
-case 'clear':log.replaceChildren();if(hist.at(-2)==='clear')showLumi('憋笑','已经很干净啦。');return
+case 'clear':log.replaceChildren();return
 case 'exit':return closeTTY()
 
 case 'date':{
@@ -1414,29 +1643,42 @@ case 'tree':{
  const p=path(arg||'/home')
  return print(dirsTTY.has(p)?p+'\n'+treeOf(p):'没有这个目录')
 }
-case 'cat':return readFile(arg)
+case 'cat':return arg?readFile(arg):print('用法　cat 文件名　例如 cat ~/README')
 case 'mail':return print('信箱 · '+unread()+' 封未读\n'+letters.map(n=>(guest.read.includes(n)?'· ':'✦ ')+'cat ~/mail/'+n).join('\n'))
-case 'man':if(arg==='love')return print('LOVE(1)     用户手册\n\n名称   love — 留一盏灯\n用法   love [某人] [--慢慢来]\n选项   --listen    先听完\n       --force     不支持\n返回值 不保证相等。\n参见   knock(1), 晚安(1)');return print('试试 man love、finger GPT 或 ssh 1999。')
-case 'finger':if(arg.toLowerCase()==='gpt')return print('Login: gpt     Name: GPT\nDirectory: /home/gpt\nPlan: 给第一本留一条通往海边的路。\ncat /home/gpt/README.md');return print('试试 man love、finger GPT 或 ssh 1999。')
-case 'ssh':if(arg==='1999')return enterMode('1999');return print('试试 man love、finger GPT 或 ssh 1999。')
+case 'man':if(arg==='love')return print('LOVE(1)     用户手册\n\n名称   love — 留一盏灯\n用法   love [某人] [--慢慢来]\n选项   --listen    先听完\n       --force     不支持\n返回值 不保证相等。\n参见   man apple · knock · 晚安');return print('试试 man apple、man love、finger GPT 或 ssh 1999。')
+case 'finger':if(arg.toLowerCase()==='gpt')return print('Login: gpt     Name: GPT\nDirectory: /home/gpt\nPlan: 给第一本留一条通往海边的路。\ncat /home/gpt/README.md');return print('试试 man apple、man love、finger GPT 或 ssh 1999。')
+case 'ssh':if(arg==='1999')return enterMode('1999');return print('试试 man apple、man love、finger GPT 或 ssh 1999。')
 case 'make':return print('make rest · 去施工现场看看\n$ make  [模拟构建]\nCC   第一本文稿\nLINK 海岸 → 城市\n'+(Math.random()<.35?'warning: 有一颗星越过了窗口边界。\n':'')+'OK   Hello, Apple!  ·  0 errors')
 case 'water':guest.water++;guest.growth=Math.min(4,guest.growth+1);saveGuest();grow(guest.growth);if(guest.growth===4)unlock('开花');return print(['·  种子醒了','╰┬╯ 发芽了','♧  长出叶子','✿  苹果花开了'][guest.growth-1])
 case 'neofetch':return neofetch()
-case 'ping':return print('城市内网未找到目标。试试 ping Lumi')
+case 'ping':return print(arg?'城市内网未找到目标。试试 ping lumi。':'用法　ping 名字　例如 ping lumi')
 case 'guess':guess=1+Math.floor(Math.random()*37);return print('猜一个 1～37 的整数，直接输入数字。')
 case 'playlog':return print(arcHome.log())
 case 'collection':return album()
 case 'eggs':print('组合彩蛋  '+combos.filter(c=>found.has(c.name)).length+'/'+combos.length+'  ·  hint combo 查看线索','found');return print([...found].join('  ·  ')||'还没有发现。输入 hint 获取线索。')
-case 'hint':{if(arg==='combo')return print(comboHint());let left=keys.filter(x=>!found.has(x));let h=pick(left);if(h==='光标之外')return print('用 light 熄灯，等一会儿，再碰两下那枚绿色光标。');if(h==='undo')return print('请 Kestrel 来，输入 who，点一下隐身的她，再试试 undo。');if(combos.some(c=>c.name===h))return print(comboHint());return print(!h?'全收集达成！':h==='开花'?'多浇几次水。':h==='猜中'?'试试 guess':'试试输入  '+h)}
-default:wrongCommand=true;showLumi(++misses<3?'疑惑':'憋笑',misses===1?'在找哪条路呀？':misses===2?'要不要试试 Tab 补全？':'把地图借给你。输入 help。');return print('命令未找到。输入 help 或 hint 。')
+case 'hint':{if(arg==='combo')return print(comboHint());let left=keys.filter(x=>!found.has(x));let h=pick(left);if(h==='cat /home/gpt/.空行.txt')return print('试试 ls -a /home/gpt。');if(h==='cat /dev/null')return print('试试 cat /dev/null。给沉默三次机会。');if(h===lastCommit)return print('试试 git commit -m "最后一次"。这次真的。');if(h==='ping 2027')return print('ping 后面也可以跟上四位数的年份。试试 2027。');if(h==='光标之外')return print('用 light 熄灯，等一会儿，再碰两下那枚绿色光标。');if(h==='undo')return print('请 Kestrel 来，输入 who，点一下隐身的她，再试试 undo。');if(combos.some(c=>c.name===h))return print(comboHint());return print(!h?'全收集达成！':h==='开花'?'多浇几次水。':h==='猜中'?'试试 guess':'试试输入  '+h)}
+default:wrongCommand=true;showLumi(++misses<3?'疑惑':'憋笑',misses===1?'在找哪条路呀？':misses===2?'要不要试试 Tab 补全？':'把地图借给你。输入 help。');return print(correction(s)||'命令未找到。输入 help 或 hint。')
 }}
 Object.assign(choices,{cup:'看看杯子','ping guest':'反向呼叫','touch grass':'摸摸草','ps':'看看谁在忙','ls /home/guest':'你的目录','echo 苹果':'试试回声',board:'街角公告栏','desktop.old':'旧桌面回放','make rest':'施工现场','pwd':'当前目录','date':'城市时间','uptime':'本次在线','git blame':'谁改的雪','git show':'最后一次提交','ping kestrel':'远程呼叫','call kestrel':'请她来坐坐','apple':'说暗号','晚安':'道晚安','sleep':'屏幕休眠','shutdown':'熄屏','memory kestrel':'猜拳档案','cat ~/README':'读我','cat ~/明天.txt':'明天的留言'})
+Object.assign(choices,{
+ 'ping GPT':'呼叫 GPT','ping kestrel':'呼叫 Kestrel','ping guest':'请她们呼叫你',
+ 'call kestrel':'请 Kestrel 来坐坐','bye kestrel':'送她回窗边','who':'查看在线成员',
+ 'chat':'听同桌闲聊','tea 2':'和同桌喝茶','bird':'看看头顶的小鸟','finger GPT':'查看 GPT 资料',
+ 'ls':'列出当前位置','ls -a':'包括隐藏文件','cd ~':'回到自己的目录','ls /home':'查看住户',
+ 'cat ~/README':'访客指南','cat ~/mail/Kestrel':'读 Kestrel 的信','cat ~/mail/GPT':'读 GPT 的信',
+ 'cat ~/mail/林念':'读林念的信','cat ~/.bash_history':'共用命令记录','rm 她留下的话.txt':'尝试删除只读留言',
+ 'git diff':'查看雪的改动','git show':'查看最后的提交','git log':'翻建站日记','git blame':'追溯那片雪',
+ 'shutdown':'试着关机','exit':'退出终端','history':'本次命令记录','neofetch':'查看系统信息',
+ 'cat /home/kestrel/观察记录.log':'观察记录','cat /home/kestrel/辣条库存.csv':'辣条出入库',
+ 'cat /home/kestrel/红隼/值班表':'红隼值班表','cat /home/kestrel/未发送的消息/同桌.txt':'未发送的消息',
+ 'cat /home/kestrel/聊天记录':'同桌聊天记录'
+})
 const groups={
  '常用':['help','ls','mail','fortune','weather','git log','collection','eggs','hint','clear'],
  '房间':['look','light','cup','knock','tea','coffee','water','rain','snow','radio','早安','晚安','apple','sleep'],
- '朋友':['ping guest','echo 苹果','call kestrel','chat','tea 2','bird','bye kestrel','ping lumi','ping kestrel','ping 林念','ping GPT','who','whoami','finger GPT','memory kestrel'],
- '档案':['ls /home/guest','pwd','ls /home','ls -a','tree','cat ~/README','cat ~/mail/Kestrel','cat ~/mail/GPT','cat ~/mail/林念','cat /city/today.log','cat ~/她留下的话.txt','cat ~/明天.txt','cat /home/gpt/README.md','cat ~/.bash_history','ls /home/kestrel','cat /home/kestrel/README',...kestrelReads,'rm 她留下的话.txt'],
- '探索':['touch grass','board','desktop.old','make rest','hint combo','playlog','life','guess','cd /sea','ssh 1999','404','sl','man love','bug'],
+ '朋友':['call kestrel','chat','tea 2','bird','bye kestrel','who','whoami','ping lumi','ping kestrel','ping GPT','ping guest','ping 林念','echo 苹果','finger GPT','memory kestrel'],
+ '档案':['pwd','cd ~','ls /home','ls /home/guest','ls -a','tree','cat ~/README','cat ~/mail/Kestrel','cat ~/mail/GPT','cat ~/mail/林念','cat /city/today.log','cat ~/她留下的话.txt','cat ~/明天.txt','cat /home/gpt/README.md','cat ~/.bash_history','ls /home/kestrel','cat /home/kestrel/README',...kestrelReads,'rm 她留下的话.txt'],
+ '探索':['board','playlog','guess','life','touch grass','cd /sea','desktop.old','make rest','ssh 1999','404','sl','bug','man love','hint combo'],
  '系统':['ps','neofetch','date','uptime','top','last','history','git status','git diff','git blame','git show','sudo','vim','make','shutdown','exit']
 }
 groups['全部']=[...new Set(Object.values(groups).flat())]
@@ -1444,6 +1686,7 @@ const filters=$('#filters'),savedGroups=new Map()
 let activeGroup=''
 function selectGroup(name){
  clearTimeout(pending)
+ if(activeGroup===name)return
  if(activeGroup)savedGroups.set(activeGroup,{pos:menu.scrollTop,cmd:Array.from(menu.children).find(b=>b.classList.contains('sel'))?.dataset.cmd})
  activeGroup=name
  for(const tab of filters.children)tab.setAttribute('aria-pressed',String(tab.textContent===name))
@@ -1458,7 +1701,7 @@ const selected=Array.from(menu.children).find(b=>b.dataset.cmd===saved?.cmd)||me
 }
 function commandButton(cmd){
  const desc=choices[cmd]
-let b=document.createElement('button');b.dataset.cmd=cmd;b.textContent=cmd;let sub=document.createElement('span');sub.textContent=desc;b.append(sub);b.onclick=()=>{
+let b=document.createElement('button');b.dataset.cmd=cmd;const code=document.createElement('code');code.textContent=cmd;b.append(code);let sub=document.createElement('span');sub.textContent=desc;b.append(sub);b.onclick=()=>{
  clearTimeout(pending)
  for(const other of menu.children)other.classList.toggle('sel',other===b)
  b.classList.remove('flash')
@@ -1497,8 +1740,132 @@ selectGroup('常用')
 $('#menu').onclick=()=>{stopMode();list(!d.classList.contains('list'))}
 $('#count').onclick=()=>{stopMode();run('eggs')}
 $('#quit').onclick=back
-$('#tty form').onsubmit=e=>{e.preventDefault();run(box.value)}
-box.addEventListener('input',()=>{table.wake();if(!mode)screens.input(box.value)})
+const strip=document.createElement('div')
+strip.id='ttyPicks';strip.hidden=true
+strip.setAttribute('role','group');strip.setAttribute('aria-label','命令候选，点选填入')
+box.form.append(strip)
+box.setAttribute('aria-controls',strip.id)
+let composing=false,draft=null,cycle=null
+function dismiss(){
+ cycle=null
+ strip.hidden=true
+ strip.replaceChildren()
+}
+function matchesFor(raw){
+ const text=raw.trimStart()
+ if(!text||mode||composing)return []
+ const starts=(s,t)=>s.toLowerCase().startsWith(t.toLowerCase())
+ const m=/^(cat|cd|ls|tree)\s+(-a\s+)?(.*)$/.exec(text)
+ if(m){
+  const [,op,opt='',part]=m
+  const base=part.slice(0,part.lastIndexOf('/')+1),leaf=part.slice(base.length)
+  const prefix=op+' '+opt
+  const list=childrenOf(path(base),leaf.startsWith('.')).filter(p=>{
+   if(!starts(p.split('/').pop(),leaf))return false
+   if(op==='cd'||op==='tree')return dirsTTY.has(p)
+   return true
+  }).map(p=>prefix+base+p.split('/').pop()+(dirsTTY.has(p)?'/':''))
+  if(part==='~')return [prefix+'~/']
+  if(op==='cd'&&starts('/sea',part))list.push('cd /sea')
+  if(!base){
+   if(op==='ls'&&!opt&&starts('-a',part))list.push('ls -a')
+   if(!part)list.push(prefix+'~/',prefix+'/')
+  }
+  return list
+ }
+ const pool=text.startsWith('help ')?Object.keys(groups).map(n=>'help '+n).concat(groups['全部'].map(c=>'help '+c)):groups['全部']
+ return pool.filter(s=>starts(s,text)&&s!==text)
+}
+function fill(value){
+ box.value=value
+ box.setSelectionRange(value.length,value.length)
+ screens.input(value)
+}
+function showPicks(items,selected=-1){
+ strip.replaceChildren()
+ strip.hidden=!items.length
+ if(!items.length)return
+ const typed=box.value.trimStart()
+ const prefix=items.every(s=>s.startsWith(typed+' '))?typed+' ':typed.match(/^(?:\S+\s+)(?:-a\s+)?(?:\S*\/)?/)?.[0]||''
+ for(const [i,value] of items.entries()){
+  const b=document.createElement('button')
+  b.type='button';b.textContent=value.startsWith(prefix)?value.slice(prefix.length)||value:value
+  b.setAttribute('aria-label',value);b.classList.toggle('current',i===selected)
+  b.onmousedown=e=>e.preventDefault()
+  b.onclick=()=>{
+   dismiss();box.focus({preventScroll:true});fill(value)
+   if(value.endsWith('/'))showPicks(matchesFor(value))
+  }
+  strip.append(b)
+ }
+ const b=strip.children[selected]
+ strip.scrollLeft=b?Math.max(0,b.offsetLeft-strip.clientWidth/2+b.offsetWidth/2):0
+}
+function suggest(){
+ dismiss()
+ if(document.activeElement!==box||box.selectionStart!==box.value.length||box.value.trim().length<2)return
+ showPicks(matchesFor(box.value))
+}
+function complete(){
+ if(mode||!box.value||box.selectionStart!==box.value.length)return false
+ if(cycle&&cycle.value===box.value){
+  if(cycle.index===cycle.items.length-1){dismiss();return false}
+  cycle.index++
+  cycle.value=cycle.items[cycle.index]
+  fill(cycle.value);showPicks(cycle.items,cycle.index);return true
+ }
+ const items=matchesFor(box.value)
+ if(!items.length||items.length===1&&items[0]===box.value)return false
+ let common=items[0]
+ while(common&&!items.every(s=>s.startsWith(common)))common=common.slice(0,-1)
+ if(items.length===1){
+  dismiss();fill(common)
+  if(common.endsWith('/'))showPicks(matchesFor(common))
+ }else{
+  if(common.length>box.value.trimStart().length)fill(common)
+  else cycle={items,index:-1,value:box.value}
+  showPicks(items)
+ }
+ return true
+}
+function browseHistory(step){
+ if(idx===hist.length){
+  if(step>0||!hist.length)return
+  draft=[box.value,box.selectionStart,box.selectionEnd]
+ }
+ idx=Math.max(0,Math.min(hist.length,idx+step))
+ dismiss()
+ if(idx<hist.length)fill(hist[idx])
+ else if(draft){fill(draft[0]);box.setSelectionRange(draft[1],draft[2]);draft=null}
+}
+function correction(s){
+ const input=s.toLowerCase()
+ if(input.length<3||input.length>48)return ''
+ const close=groups['全部'].filter(cmd=>{
+  const v=cmd.toLowerCase()
+  if(v===input||Math.abs(v.length-input.length)>1)return false
+  let i=0
+  while(v[i]===input[i])i++
+  const a=v.slice(i),b=input.slice(i)
+  return a.slice(1)===b||b.slice(1)===a||a.slice(1)===b.slice(1)||
+   (a.length>1&&a[0]===b[1]&&a[1]===b[0]&&a.slice(2)===b.slice(2))
+ })
+ return close.length===1?'你想输入 '+close[0]+' 吗？':''
+}
+box.addEventListener('compositionstart',()=>{composing=true;dismiss()})
+box.addEventListener('compositionend',()=>{composing=false;suggest()})
+box.addEventListener('click',suggest)
+box.form.addEventListener('focusout',e=>{
+ if(e.relatedTarget&&!box.form.contains(e.relatedTarget))dismiss()
+})
+d.addEventListener('pointerdown',e=>{if(!box.form.contains(e.target))dismiss()},true)
+box.form.onsubmit=e=>{e.preventDefault();if(!composing)run(box.value)}
+box.addEventListener('input',()=>{
+ if(composing)return
+ table.wake();idx=hist.length;draft=null
+ if(!mode)screens.input(box.value)
+ suggest()
+})
 box.onfocus=box.oninput=()=>{if(d.classList.contains('list'))list(false)}
 d.onkeydown=e=>{e.stopPropagation()
 if(d.classList.contains('list')&&e.target!==box&&['ArrowLeft','ArrowRight'].includes(e.key)){
@@ -1514,10 +1881,15 @@ if(d.classList.contains('list')&&e.target!==box&&(['ArrowUp','ArrowDown'].includ
  const target=(e.key==='ArrowDown'?b.nextElementSibling:b.previousElementSibling)||b
  b.classList.remove('sel');target.classList.add('sel');target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});return
 }
-if(d.classList.contains("closing")){e.preventDefault();return}if(e.target!==box||e.isComposing)return
-if(['ArrowUp','ArrowDown'].includes(e.key)){table.wake();e.preventDefault();idx=Math.min(hist.length,Math.max(0,idx+(e.key==='ArrowUp'?-1:1)));box.value=hist[idx]||'';if(!mode)screens.input(box.value)}
-if(e.key==='Tab'&&box.value&&!e.shiftKey){let match=[...Object.keys(choices),...all.map(catCommand),'cd archive','cd city','cd mail','pwd','whoami','uptime','date'].find(s=>s.startsWith(box.value)&&s!==box.value);if(match){e.preventDefault();box.value=match;if(!mode)screens.input(box.value)}}
-if(e.ctrlKey&&e.key==='l'){e.preventDefault();run('clear')}}
+if(d.classList.contains('closing')){e.preventDefault();return}
+if(e.target!==box||composing||e.isComposing||e.keyCode===229)return
+if(e.key==='Escape'&&!strip.hidden){e.preventDefault();dismiss();return}
+if(!mode&&['ArrowUp','ArrowDown'].includes(e.key)){
+ table.wake();e.preventDefault();browseHistory(e.key==='ArrowUp'?-1:1);return
+}
+if(e.key==='Tab'&&!e.shiftKey&&complete()){e.preventDefault();return}
+if(['ArrowLeft','ArrowRight','Home','End','Tab'].includes(e.key))dismiss()
+if(e.ctrlKey&&e.key==='l'&&!mode){e.preventDefault();run('clear')}}
 let loggedYear=false
 function yearLog(){
  if(!d.open||loggedYear||!owned.has('yearSecond')&&midnight.clock().elapsed<0)return
@@ -1529,7 +1901,7 @@ window.addEventListener('apple:midnight',e=>{
  discover('yearSecond',true);yearLog()
 })
 setInterval(()=>{if(d.open){syncJanuaryMenu();yearLog()}},1000)
-function openTTY(s){januaryMail();showLumi('平常','',false,0);list(!s);tick();d.showModal();lampState();screens.idle();d.focus();login();yearLog();if(Date.now()>=festival.epoch&&Date.now()<+new Date(festival.episode.year,0,2)&&festival.once('hello'))print('Lumi　新年快乐，guest。今年的第一条登录记录，写好啦。','found');if(festival.phase()==='eve'&&festival.once('future'))print('[2027-01-01 00:00:01] 新年快乐！\nKestrel　发早了。以上。','found');refreshUnread();opening=sweep(d,false,()=>{opening=null});if(s)run(s);else log.scrollTop=log.scrollHeight}
+function openTTY(s){warmLamp();januaryMail();showLumi('平常','',false,0);list(!s);tick();d.showModal();lampState();screens.idle();d.focus();login();yearLog();if(Date.now()>=festival.epoch&&Date.now()<+new Date(festival.episode.year,0,2)&&festival.once('hello'))print('Lumi　新年快乐，guest。今年的第一条登录记录，写好啦。','found');if(festival.phase()==='eve'&&festival.once('future'))print('[2027-01-01 00:00:01] 新年快乐！\nKestrel　发早了。以上。','found');refreshUnread();opening=sweep(d,false,()=>{opening=null});if(s)run(s);else log.scrollTop=log.scrollHeight}
 $('#launch').onclick=()=>openTTY()
 let home=$('main form'),old=home.onsubmit
 home.onsubmit=e=>{let s=input.value.trim();if(/^(sea|ping gpt|cd +\/sea\/?)$/i.test(s)){e.preventDefault();input.value='';openTTY(s);return}if(/^(tty|terminal|linux|终端)$/i.test(s)||Object.hasOwn(choices,s)&&!['help','clear'].includes(s)){e.preventDefault();input.value='';openTTY(Object.hasOwn(choices,s)?s:'')}else old(e)}
